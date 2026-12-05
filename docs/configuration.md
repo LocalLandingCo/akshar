@@ -81,6 +81,7 @@ theme: {
   tokens: {                    // optional: override individual tokens on top of the preset
     'color-accent': '#2e7d5b',
   },
+  viewTransitions: false,   // opt-in animated navigation between pages (see below)
 },
 ```
 
@@ -88,6 +89,15 @@ theme: {
 unknown id fails the build and lists the valid ones. `tokens` keys are
 CSS custom property names _without_ the `--` prefix; see
 `docs/theme-contract.md` for the full token list.
+
+`viewTransitions` turns on Astro's native View Transitions (a small,
+first-party script — no third-party JS) so navigating between pages
+crossfades instead of hard-cutting, and a post's cover image morphs from
+its listing thumbnail into the hero image. It's off by default so a fresh
+template still ships 0 KB of JS on every page (spec.md §11); turning it on
+is the one "theme enhancement" that budget explicitly allows, up to 20 KB.
+Navigation still works with JS disabled either way — you just lose the
+animation.
 
 ## Feature toggles
 

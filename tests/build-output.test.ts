@@ -1,5 +1,6 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { beforeAll, describe, expect, it } from 'vitest';
+import siteConfig from '../site.config';
 import {
   distExists,
   distFileExists,
@@ -82,10 +83,16 @@ describe('SEO tags present in served HTML (spec.md §9)', () => {
 });
 
 describe('weight budgets (spec.md §11, compressed)', () => {
-  it('every page ships 0 KB of JS, except /search/ which stays under 20 KB', () => {
+  it('every page ships 0 KB of JS, except /search/ and an opted-in theme enhancement, which stay under 20 KB', () => {
+    // spec.md §11 reserves exactly this allowance: "0 KB by default; ≤ 20 KB
+    // if a theme enhancement is enabled." theme.viewTransitions is that
+    // enhancement — off, a fresh template still gets the hard 0 KB floor
+    // enforced below; this repo's own site.config.ts turns it on, so its
+    // build is checked against the ≤20 KB allowance on every page instead.
+    const enhancementEnabled = siteConfig.theme.viewTransitions;
     for (const file of listHtmlFiles()) {
       const bytes = pageScriptBytes(readDist(file));
-      if (urlPathFor(file) === '/search/') {
+      if (urlPathFor(file) === '/search/' || enhancementEnabled) {
         // Uncompressed byte count — a conservative (larger) bound than the
         // gzip-compressed budget every other row in spec.md §11 is stated in.
         expect(bytes).toBeLessThan(20 * KB);

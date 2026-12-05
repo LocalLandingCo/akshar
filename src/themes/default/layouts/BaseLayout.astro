@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import SEOHead from '../../../lib/seo/SEOHead.astro';
 import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
 import { loadPresetCss } from '../../../lib/theme/presets';
@@ -39,6 +40,7 @@ const tokenOverrideCss = tokenOverrideEntries.length
   <head>
     <style is:global set:html={presetCss}></style>
     {tokenOverrideCss && <style is:global set:html={tokenOverrideCss}></style>}
+    {siteConfig.theme.viewTransitions && <ClientRouter />}
     <SEOHead
       title={title}
       siteTitle={site.title}

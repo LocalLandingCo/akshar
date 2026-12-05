@@ -2,6 +2,7 @@
 import type { PostFull, SiteMeta, UIStrings } from '../../../lib/theme/contract';
 import Cover from '../components/Cover.astro';
 import BaseLayout from './BaseLayout.astro';
+import { coverTransitionName } from '../transitions';
 
 interface Props {
   site: SiteMeta;
@@ -42,6 +43,7 @@ const formattedDate = new Intl.DateTimeFormat(site.language, { dateStyle: 'long'
           loading="eager"
           widths={[640, 960, 1280]}
           sizes="(min-width: 68ch) 68ch, 100vw"
+          transitionName={coverTransitionName(post.href)}
         />
       )}
       <div class="post-meta">

@@ -13,6 +13,9 @@ interface Props {
 }
 
 const { site, strings, posts, canonicalUrl, image, jsonLd } = Astro.props;
+// The newest post leads, bigger and eager-loaded — everything else is the
+// regular list. `posts` is already sorted newest-first by the route.
+const [lead, ...rest] = posts;
 ---
 
 <BaseLayout
@@ -24,14 +27,11 @@ const { site, strings, posts, canonicalUrl, image, jsonLd } = Astro.props;
   image={image}
   jsonLd={jsonLd}
 >
-  {site.tagline && (
-    <p class="empty-state" style="margin-bottom: var(--space-5);">
-      {site.tagline}
-    </p>
-  )}
+  {site.tagline && <p class="site-intro">{site.tagline}</p>}
   {posts.length > 0 ? (
     <ul class="post-list">
-      {posts.map((post) => (
+      <PostCard post={lead} site={site} strings={strings} featured />
+      {rest.map((post) => (
         <PostCard post={post} site={site} strings={strings} />
       ))}
     </ul>

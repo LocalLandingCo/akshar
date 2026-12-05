@@ -10,8 +10,20 @@
   box-sizing: border-box;
 }
 
+/* Motion tokens: interaction-only (hover/focus/active), never on initial
+ * paint — an entrance animation on main content risks excluding it from
+ * Chrome's LCP candidate set until it reaches full opacity, and this repo
+ * gates on Lighthouse performance ≥95 (.lighthouserc.cjs). Respected via
+ * the prefers-reduced-motion block below. */
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 html {
   color-scheme: light dark;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -35,6 +47,16 @@ h4 {
 
 a {
   color: var(--color-link);
+  text-underline-offset: 0.15em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color var(--duration-fast) var(--ease),
+    text-decoration-color var(--duration-fast) var(--ease);
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 a:visited {
@@ -45,6 +67,11 @@ img {
   max-width: 100%;
   height: auto;
   border-radius: var(--radius);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* A visible, non-suppressed focus indicator everywhere (spec.md §10). */
@@ -85,7 +112,7 @@ img {
   color: var(--color-on-primary);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
-  transition: top 0.15s ease;
+  transition: top var(--duration-base) var(--ease);
 }
 
 .skip-link:focus {
@@ -113,6 +140,11 @@ img {
   font-size: var(--text-lg);
   text-decoration: none;
   color: var(--color-text);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.site-title:hover {
+  color: var(--color-link);
 }
 
 .site-nav {
@@ -125,10 +157,12 @@ img {
 .site-nav a {
   color: var(--color-text);
   text-decoration: none;
+  transition: color var(--duration-fast) var(--ease);
 }
 
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
+  color: var(--color-link);
   text-decoration: underline;
 }
 
@@ -166,10 +200,50 @@ main {
   gap: var(--space-5);
 }
 
+.post-list__item {
+  /* box-shadow/border, never padding or margin, so hover never touches the
+   * flex item's box model — no risk of a stretched item overflowing its
+   * container (no CLS, no horizontal scroll). */
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px transparent;
+  transition: box-shadow var(--duration-base) var(--ease);
+}
+
+.post-list__item:hover {
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.post-list__item a:has(img) {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  /* A fixed frame so a grid of very differently-shaped source photos still
+   * reads as one deliberate layout instead of a column of random sizes. */
+  aspect-ratio: 16 / 9;
+}
+
+.post-list__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.post-list__item:hover img {
+  transform: scale(1.04);
+}
+
 .post-list__item h2,
 .post-list__item h3 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-lg);
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.post-list__item p {
+  max-width: 60ch;
 }
 
 .post-list__item a {
@@ -178,7 +252,30 @@ main {
 }
 
 .post-list__item a:hover {
+  color: var(--color-link);
   text-decoration: underline;
+}
+
+/* The lead story: bigger frame, bigger type, a rule underneath to close
+ * off the "masthead" section before the regular list resumes. */
+.post-list__item--featured {
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.post-list__item--featured a:has(img) {
+  aspect-ratio: 21 / 9;
+}
+
+.post-list__item--featured h2 {
+  font-size: clamp(var(--text-xl), 2vw + 1.2rem, calc(var(--text-2xl) * 1.15));
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.post-list__item--featured p {
+  font-size: var(--text-lg);
+  max-width: var(--measure);
 }
 
 .post-meta {
@@ -187,7 +284,21 @@ main {
   color: var(--color-muted);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+  /* text-transform is a no-op on scripts without letterforms it applies
+   * to (Devanagari etc.) — this is a Latin-specific "masthead" flourish
+   * that degrades to a plain label elsewhere, never garbles anything. */
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.post-meta a {
+  font-weight: 600;
+}
+
+.post-meta a:hover {
+  color: var(--color-link);
 }
 
 .tag-list {
@@ -208,6 +319,23 @@ main {
   border-radius: 999px;
   color: var(--color-muted);
   text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+/* color-accent/color-on-accent is an audited pair (presets.test.ts) —
+ * reused here rather than introducing a new, unaudited combination. */
+.tag-list a:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.tag-list a:active {
+  transform: scale(0.96);
 }
 
 /* Article */
@@ -215,9 +343,24 @@ main {
   margin-bottom: var(--space-5);
 }
 
+.post-header picture img,
+.post-header > img {
+  box-shadow: 0 12px 32px -16px color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
 .post-header h1 {
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-2xl), 3vw + 1.2rem, calc(var(--text-2xl) * 1.3));
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   margin: var(--space-2) 0;
+}
+
+.post-header > a {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .post-content > * + * {
@@ -258,6 +401,17 @@ main {
   background: var(--color-bg);
   color: var(--color-text);
   font-size: var(--text-base);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+/* Layers on top of the global :focus-visible outline rather than
+ * replacing it — the outline alone already meets the accessibility bar
+ * (spec.md §10); this ring just echoes it in the input's own radius. */
+.search-form input[type='search']:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .search-form button {
@@ -268,8 +422,37 @@ main {
   color: var(--color-on-primary);
   font-size: var(--text-base);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+/* color-accent/color-on-accent is an audited pair (presets.test.ts). */
+.search-form button:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.search-form button:active {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .empty-state {
   color: var(--color-muted);
+}
+
+.site-intro {
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  color: var(--color-muted);
+  max-width: var(--measure);
+  line-height: var(--leading-body);
+  margin: 0 0 var(--space-6);
 }
