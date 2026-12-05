@@ -81,6 +81,7 @@ theme: {
   tokens: {                    // optional: override individual tokens on top of the preset
     'color-accent': '#2e7d5b',
   },
+  viewTransitions: false,   // optional: turns off animated page transitions (on by default — see below)
 },
 ```
 
@@ -88,6 +89,14 @@ theme: {
 unknown id fails the build and lists the valid ones. `tokens` keys are
 CSS custom property names _without_ the `--` prefix; see
 `docs/theme-contract.md` for the full token list.
+
+`viewTransitions` controls animated navigation: moving between pages
+crossfades instead of hard-cutting, and a post's cover image morphs from
+its listing thumbnail into the hero image. It uses the browser's native
+cross-document view transitions — a CSS rule, no JavaScript — so pages
+still ship 0 KB of JS (spec.md §11). It's on by default; set it to `false`
+if you prefer hard cuts. Browsers without support (and readers who ask for
+reduced motion) simply navigate normally.
 
 ## Feature toggles
 

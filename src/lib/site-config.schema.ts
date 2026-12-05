@@ -67,6 +67,14 @@ const themeSchema = z.object({
   }),
   /** Individual token overrides on top of the chosen preset (spec.md §7 — "the personality"). */
   tokens: z.record(z.string(), z.string()).default({}),
+  /**
+   * Animated navigation between pages via the browser's native
+   * cross-document view transitions — a CSS rule, not a script, so pages
+   * still ship 0 KB of JS (spec.md §11). On by default (proposal 0001, D1);
+   * set `false` for hard cuts. Browsers without support simply navigate
+   * normally, and reduced-motion users never get the animation.
+   */
+  viewTransitions: z.boolean().default(true),
 });
 
 /** Reserved top-level URL segments — a section id or page slug colliding with

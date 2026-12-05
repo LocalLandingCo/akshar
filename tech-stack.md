@@ -301,6 +301,15 @@ Two specific requirements come straight from [REF]'s failure modes:
 
 **Given up:** under D, core code sits in the writer's repository where it _could_ be edited. Mitigated by convention, documentation, and CI on the template that verifies a site builds correctly from content, config, and theme alone.
 
+#### Amendment — 2026-12-05
+
+Decided in [`docs/proposals/0002-writer-selectable-appearance.md`](./docs/proposals/0002-writer-selectable-appearance.md) (D5–D7) and reflected in `spec.md` §7/§8. The boundary (B) and distribution (D → E) decisions are unchanged. What changes:
+
+- **"One theme, six presets, theme #2 as a planned fast-follow" is superseded.** The writer can choose among several themes from the browser editor. Themes stay few, each a genuinely different structure. They are ported from permissively licensed open-source designs into this contract, not designed from scratch ([`docs/proposals/0001-visual-polish-with-oss.md`](./docs/proposals/0001-visual-polish-with-oss.md) §3.10). Each one carries its own audit and budgets, enforced by a per-theme CI matrix.
+- **Presets split by token group** (palette, type, space), so a preset's palette and its font pairing can each be chosen independently. Presets remain token-only and theme-agnostic.
+- **Theme selection becomes real.** A build-time alias resolves the chosen theme directory, so only that theme enters the build. Writer-level appearance moves from `site.config.ts` to `content/settings/appearance.yml`, with each key valid in exactly one of the two files.
+- **Curated choices only.** Writers pick named themes, palettes and font pairings that pass the design rules. Free-form colours and fonts remain helper-level token overrides.
+
 ---
 
 ### ADR-7 — Plain modern CSS with design tokens, not Tailwind

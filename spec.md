@@ -43,7 +43,7 @@ The deliverable is not just an application. It is a **reusable foundation** cons
 
 **The load-bearing constraint:** a new writer's site must be created without editing a single line of core code. If it can't be, the architecture is wrong — not the writer's requirements.
 
-**What the MVP delivers, concretely:** a template repository a writer (or their helper) copies; a `site.config.ts` they fill in; a `content/` folder they write in; a browser editor at `/admin`; a push-to-deploy pipeline to free static hosting; a generated site with posts, pages, sections, tags, search, an archive, RSS, a sitemap, correct share previews, and no third-party JavaScript; and an importer that converts an existing WordPress, Blogger, or Substack archive into that same `content/` folder.
+**What the MVP delivers, concretely:** a template repository a writer (or their helper) copies; a `site.config.ts` the helper fills in; a `content/` folder the writer writes in; a browser editor at `/admin`, including an Appearance panel where the writer picks theme, preset, palette, and font pairing; a push-to-deploy pipeline to free static hosting; a generated site with posts, pages, sections, tags, search, an archive, RSS, a sitemap, correct share previews, and no third-party JavaScript; and an importer that converts an existing WordPress, Blogger, or Substack archive into that same `content/` folder.
 
 ## 2. User personas
 
@@ -85,7 +85,9 @@ Someone who found the project and wants to file an issue, fix a bug, or write a 
 ```
 Copy the template repository
           ↓
-Fill in site.config.ts  (title, author, language, sections, theme, host)
+Fill in site.config.ts  (title, author, language, sections, host)
+          ↓
+Pick the starting appearance  (theme · preset · palette · fonts — content/settings/appearance.yml)
           ↓
 Add an avatar / logo and write the About page
           ↓
@@ -232,7 +234,14 @@ Derived by default: Home, one entry per section, each page, plus search/archive/
 
 ### Site configuration — _required_
 
-One file, described in §8. This is the single most important structural improvement over the reference project.
+Two files, described in §8, with every key valid in exactly one of them:
+
+- **`site.config.ts`**, helper-level: identity, language, sections, navigation, feature toggles, host, and raw token overrides.
+- **`content/settings/appearance.yml`**, writer-level: theme, preset, palette, font pairing, and page transitions, edited from the browser editor's Appearance panel.
+
+One definition per value, everything derived from it: this is the single most important structural improvement over the reference project.
+
+**The appearance file is the one piece of configuration stored under `content/`.** It is the writer's own choice, so it travels with their archive. It is still configuration, not content: the post and page loaders ignore `content/settings/`, and the importer never writes to it.
 
 ### SEO metadata — _required, derived_
 
@@ -299,7 +308,7 @@ The reference project solved this by deploying a dedicated Cloudflare Worker. It
 
 **Requirement:** the default Tier-2 path must not require the writer to deploy, operate, or pay for any service.
 
-**Resolved** (see [`tech-stack.md`](./tech-stack.md) ADR-5): the default is a **hosted, MIT-licensed Git CMS the writer simply logs into** — nothing to deploy, nothing to pay for, content still committed to their own repository. An **on-domain editor at `/admin`** is the supported alternative for writers or helpers who want the editor on their own site; it costs one one-click serverless deploy today. The MVP generates the configuration for both from `site.config.ts`, so choosing between them is a setup preference, never a fork.
+**Resolved** (see [`tech-stack.md`](./tech-stack.md) ADR-5): the default is a **hosted, MIT-licensed Git CMS the writer simply logs into** — nothing to deploy, nothing to pay for, content still committed to their own repository. An **on-domain editor at `/admin`** is the supported alternative for writers or helpers who want the editor on their own site; it costs one one-click serverless deploy today. The MVP generates the configuration for both from `site.config.ts`, the appearance file, and the theme and preset folders, so the Appearance panel's option lists are never maintained by hand and choosing between the two editors is a setup preference, never a fork.
 
 **Explicitly rejected:** building and operating our own auth service. That would make this project a SaaS with accounts, uptime, and liability — a mission non-goal.
 
@@ -324,9 +333,9 @@ The most important section in this document. This is what makes the system reusa
 │  content/    │  │  site.config.ts   │  │  layouts ·       │
 │  posts ·     │  │  identity · lang  │  │  components ·    │
 │  pages ·     │  │  sections · nav   │  │  tokens ·        │
-│  images      │  │  theme · host     │  │  UI strings      │
-│              │  │  feature flags    │  │                  │
-│  the writer  │  │  the writer/helper│  │  swappable       │
+│  images ·    │  │  host · tokens    │  │  UI strings      │
+│  appearance  │  │  feature flags    │  │                  │
+│  the writer  │  │  the helper       │  │  swappable       │
 └──────────────┘  └───────────────────┘  └──────────────────┘
                             │
                             ▼
@@ -338,7 +347,7 @@ The most important section in this document. This is what makes the system reusa
 
 ### The rule
 
-**A writer's site is `content/` + `site.config.ts` + `public/` + a theme choice. Nothing else.**
+**A writer's site is `content/` (including the appearance choice in `content/settings/`) + `site.config.ts` + `public/`. Nothing else.**
 
 Creating, customizing, or maintaining a site never requires touching core code. This is enforced, not merely encouraged: CI on the template repository verifies that a site built from only those inputs produces a complete, valid site.
 
@@ -346,11 +355,11 @@ Creating, customizing, or maintaining a site never requires touching core code. 
 
 A theme is a directory. To be valid it must:
 
-1. **Provide a layout for every route the core defines** — home, post, page, section index, tag index, archive, search, 404 — or inherit the default theme's.
+1. **Provide a layout for every route the core defines** — home, post, page, section index, tag index, archive, search, appearance preview, 404 — or inherit the default theme's.
 2. **Consume only the documented data props** the core passes to each layout. A theme never reads the filesystem, never parses content, and never constructs a URL by hand.
 3. **Define the documented design tokens** — colour roles, type scale, font stacks, spacing, radius, measure. Tokens are CSS custom properties so a site can override individual values in config without forking the theme.
 4. **Provide UI strings** — every piece of interface text ("Read more", "Published on", "No results"), as a string table. Never hardcoded in a template. This is what makes a non-English site possible without a fork, and is a direct correction of the reference project, where Marathi interface copy is embedded in a dozen components.
-5. **Ship at least one preset** (below), and work correctly with any preset a writer selects.
+5. **Ship at least one preset** (below), and work correctly with any preset, palette, and font pairing a writer selects, in any combination.
 
 The core owns: what pages exist, what data they get, what URLs they have, and what goes in `<head>`. The theme owns: what they look like.
 
@@ -360,26 +369,43 @@ The core owns: what pages exist, what data they get, what URLs they have, and wh
 
 "Options for the writer" splits into two layers with very different costs, and the MVP invests in the cheap one first.
 
-**A preset is a named bundle of token values**: a colour palette (light _and_ dark), a font pairing, a type scale, line height, measure, radius, and density. It is a block of CSS custom properties — roughly 50 lines — and it changes how a site _feels_ without changing what any page _is_.
+**A preset is a named bundle of token values**: a colour palette (light _and_ dark), a font pairing, a type scale, line height, measure, radius, and density. It is a small set of token-only CSS files (palette, type, and space; roughly 50 lines in all), split that way so its palette and its font pairing can each be chosen on their own (below). It changes how a site _feels_ without changing what any page _is_.
 
 ```
-Theme  = the reading experience   (layouts, structure, what's on the page)
-Preset = the personality          (colour, type, density, mood)
-Tokens = individual overrides     (one brand colour, one font swap)
+Theme   = the reading experience   (layouts, structure, what's on the page)
+Preset  = the personality          (colour, type, density, mood) — a one-click starting point
+Palette = the colours of any preset, chosen on their own
+Fonts   = the type of any preset, chosen on their own
+Tokens  = individual overrides     (one brand colour, one font swap) — helper-level
 ```
 
-**MVP ships one theme and about six presets**, selected in `site.config.ts` with one line, plus the ability to override any individual token on top of a chosen preset.
+**The writer chooses the theme, a preset, and — independently — a palette and a font pairing**, from curated lists in the browser editor's Appearance panel (see [`docs/proposals/0002-writer-selectable-appearance.md`](./docs/proposals/0002-writer-selectable-appearance.md)). Palettes and font pairings are drawn from the preset set itself, so "this preset's look with that preset's colours" or "with that preset's fonts" is a supported choice, not a hand-edit. Individual token overrides on top remain available to a helper in `site.config.ts`. Free-form colours and font names are deliberately not offered to the writer: every choice they can make must be one that is already known to be accessible and within budget.
+
+**Launch ships the default theme and about six presets.** More themes may follow after launch (below).
 
 Requirements for the preset set:
 
 - **Genuinely distinct**, not six shades of grey — they must span warm/cool, serif/sans, dense/airy, light-default/dark-default.
 - **Every preset passes the same accessibility bar.** Contrast is checked in CI for both light and dark (`spec.md` §10). A writer cannot pick an inaccessible site.
+- **Every palette and font pairing meets the design rules** in [`docs/proposals/0002-writer-selectable-appearance.md`](./docs/proposals/0002-writer-selectable-appearance.md) §3.3.1. Palettes: focus-indicator contrast, links distinguishable without colour alone, colour-blind-safe pairs, a role-based set built as one harmony, no pure black on pure white. Font pairings: at most two families plus an optional display face, a real text face for body copy, body size ≥ 1rem, line height ≥ 1.5 (higher for Devanagari), measure 45–75 characters, declared script coverage, open-licensed and self-hosted. Each rule is enforced in CI or checked in review.
+- **Dark mode is a requirement, not an option.** Every palette ships light and dark variants, and the site follows the reader's system setting, with no toggle and no JavaScript.
+- **The writer can preview before choosing.** A `noindex` `/appearance/` page shows every palette as swatches and every font pairing setting sample text in the site's scripts, in plain HTML and CSS. Each theme ships a preview image shown in the editor.
 - **At least one preset is Devanagari-tuned** — font pairing, line height, and letter spacing chosen for the script rather than inherited from an English default. This generalizes the reference project's single best design decision, and it is a real differentiator: almost nothing in this category ships it.
 - **Presets are theme-agnostic by construction.** They set tokens the contract defines, so a preset written today keeps working against a theme written later.
+- **Palettes and font pairings combine freely.** Any preset's palette works with any preset's fonts and any theme. Contrast depends only on the palette, so testing every palette in light and dark covers every combination. A font pairing declares which scripts it is tuned for; choosing one that doesn't cover the site's language produces a build warning, and every font stack keeps a fallback for the site's script.
 
-**Why one theme and not three.** The theme _contract_ is the reusable asset — the themes are just its first consumers. Building a second and third theme before a real writer has used the first means encoding the same wrong assumptions three times, then maintaining three design systems, three accessibility audits, and three performance budgets. Presets deliver most of the perceived individuality at a fraction of the cost, and the correct moment to build theme #2 is when a real writer wants a different _structure_ — at which point theme #2 also becomes the proof that the contract actually holds. **Planned as a fast-follow, deliberately not MVP.**
+**More than one theme — few, and ported rather than invented.** The writer can choose among several themes, but a theme is added only when it offers a genuinely different _structure_ (journal with cover cards, author-forward portfolio); a different colour or type mood is a preset, not a theme. Every theme carries its own accessibility audit and performance budget, enforced in CI per theme, so the number stays small on purpose. New themes are **ported from proven, permissively licensed open-source designs into the theme contract** — keeping the original licence notice — rather than designed from scratch (see [`docs/proposals/0001-visual-polish-with-oss.md`](./docs/proposals/0001-visual-polish-with-oss.md) §3.10). The theme _contract_ remains the reusable asset; the first ported theme is also the proof that the contract holds for a second consumer.
 
-**The MVP theme is minimal and text-first**: single column, generous measure, no cover image required, typography doing the work. It is the right default for the poets and essayists this product is aimed at, the cheapest to get genuinely right, and the hardest for a preset to make ugly.
+**The default theme is minimal and text-first**: single column, generous measure, no cover image required, typography doing the work. It is the right default for the poets and essayists this product is aimed at, the cheapest to get genuinely right, and the hardest for a preset to make ugly.
+
+**Its enhancements are CSS-only and progressive** ([`docs/proposals/0001-visual-polish-with-oss.md`](./docs/proposals/0001-visual-polish-with-oss.md)):
+
+- native cross-document view transitions, on by default with an off-switch;
+- a reading-progress bar;
+- margin sidenotes and footnote popovers;
+- literary typography and section ornaments.
+
+Each one is simply absent, never broken, where a browser lacks support. Every animation is off under `prefers-reduced-motion`. None ships JavaScript.
 
 ### Reuse mechanics (MVP vs. later)
 
@@ -391,20 +417,22 @@ Requirements for the preset set:
 
 The most common change must be the cheapest. This table is the design target and the acceptance criterion:
 
-| The writer wants to change                           | They edit                                             | Requires a developer     |
-| ---------------------------------------------------- | ----------------------------------------------------- | ------------------------ |
-| A post, a page, an image                             | `content/` (or the browser editor)                    | **No**                   |
-| Site title, tagline, author, avatar, social links    | `site.config.ts`                                      | **No**                   |
-| Language, locale, text direction                     | `site.config.ts`                                      | **No**                   |
-| Sections and their labels                            | `site.config.ts`                                      | **No**                   |
-| Navigation order and extra links                     | `site.config.ts`                                      | **No**                   |
-| Which theme is used                                  | `site.config.ts`                                      | **No**                   |
-| Overall look and mood (one of ~6 presets)            | `site.config.ts`, one line                            | **No**                   |
-| Brand colours, fonts, radius, type scale             | `site.config.ts` (token overrides on top of a preset) | **No**                   |
-| Feature toggles (search, archive, RSS, reading time) | `site.config.ts`                                      | **No**                   |
-| Custom domain / deploy target                        | `site.config.ts` + host settings                      | Once, at setup           |
-| Substantially different layout or visual identity    | Fork or author a theme                                | Yes                      |
-| New content types, new routes, engine behaviour      | Core (upstream contribution)                          | Yes — and should be rare |
+| The writer wants to change                                        | They edit                                                                                                                    | Requires a developer                     |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A post, a page, an image                                          | `content/` (or the browser editor)                                                                                           | **No**                                   |
+| Site title, tagline, author, avatar, social links                 | `site.config.ts`                                                                                                             | **No**                                   |
+| Language, locale, text direction                                  | `site.config.ts`                                                                                                             | **No**                                   |
+| Sections and their labels                                         | `site.config.ts`                                                                                                             | **No**                                   |
+| Navigation order and extra links                                  | `site.config.ts`                                                                                                             | **No**                                   |
+| Which theme is used                                               | Browser editor → Appearance (`content/settings/appearance.yml`)                                                              | **No**                                   |
+| Overall look and mood (one of ~6 presets)                         | Browser editor → Appearance, one choice                                                                                      | **No**                                   |
+| Colour palette, font pairing (from the curated set)               | Browser editor → Appearance, independently of the preset                                                                     | **No**                                   |
+| Animated page transitions on/off                                  | Browser editor → Appearance                                                                                                  | **No**                                   |
+| Individual token overrides (one brand colour, radius, type scale) | `site.config.ts` (helper-level; contrast-checked in CI)                                                                      | **No** (helper)                          |
+| Feature toggles (search, archive, RSS, reading time)              | `site.config.ts`                                                                                                             | **No**                                   |
+| Custom domain / deploy target                                     | `site.config.ts` + host settings                                                                                             | Once, at setup                           |
+| Substantially different layout or visual identity                 | Choose another theme in the Appearance panel. A structure no theme offers yet is ported into the project as a new theme (§7) | **No** to choose; Yes to add a new theme |
+| New content types, new routes, engine behaviour                   | Core (upstream contribution)                                                                                                 | Yes — and should be rare                 |
 
 **The anti-pattern this is designed against, stated plainly:** in the reference project, the site's name, base path, repository, brand, and URLs are hardcoded in at least fourteen places across ten files — `index.html`, `seo.ts`, `vite.config.ts`, `404.html`, the CMS config, page components, header and footer. Worse, two of them (`SITE_BASE_PATH` and Vite's `base`) _must be kept identical by hand_, with a source comment saying so. Renaming that site took a dedicated development phase. **In this project, every one of those values has exactly one definition, and everything else derives from it. A hand-sync requirement between two files is treated as a bug.**
 
@@ -418,7 +446,7 @@ The writer should never think about SEO. Everything below is generated.
 - **Canonical URL on every page** — absolute, derived from one configured site URL.
 - **Open Graph and Twitter Card tags on every page**, per page, present in the **served HTML**. This must not depend on JavaScript: social scrapers do not execute it. (The reference project hit exactly this and had to bolt on a post-build HTML-rewriting script to work around a client-rendered architecture. Static generation makes it a non-issue — see ADR-1.)
 - **Per-post share image**: the post's cover if set, otherwise the site's default. A shared link must preview as _that post_.
-- **`sitemap.xml`**, generated, excluding drafts, linked from `robots.txt`.
+- **`sitemap.xml`**, generated, excluding drafts and the `noindex` utility pages (search, appearance preview), linked from `robots.txt`.
 - **`robots.txt`**, generated.
 - **RSS 2.0 feed** with per-section feeds where sections are configured; auto-discovery `<link>` in `<head>` _and_ a visible link in the UI. Summary feed by default; full-content feed a config option, since the HTML is already being rendered here (unlike the reference project, where it wasn't).
 - **Semantic HTML**: one `<h1>` per page, correct heading order, `<article>`, `<time datetime>`, `<nav>`, landmarks.
@@ -449,16 +477,17 @@ MVP requirements:
 
 Static HTML makes these achievable by default rather than by optimization. They are budgets enforced in CI, not aspirations.
 
-| Budget                                                         | Target                                                         |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| JavaScript shipped on a post page                              | **0 KB** by default; ≤ 20 KB if a theme enhancement is enabled |
-| CSS (compressed)                                               | ≤ 20 KB                                                        |
-| HTML per page (compressed)                                     | ≤ 30 KB                                                        |
-| Total post-page weight excluding images                        | ≤ 60 KB                                                        |
-| Largest Contentful Paint (mid-range phone, 4G)                 | < 1.5 s                                                        |
-| Cumulative Layout Shift                                        | < 0.05                                                         |
-| Lighthouse: Performance / Accessibility / Best Practices / SEO | ≥ 95 each                                                      |
-| Full site build, 200 posts                                     | < 30 s                                                         |
+| Budget                                                                  | Target                                                                                                                                            |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JavaScript shipped on a post page                                       | **0 KB** by default; ≤ 20 KB if a theme enhancement is enabled                                                                                    |
+| CSS (compressed)                                                        | ≤ 20 KB                                                                                                                                           |
+| HTML per page (compressed)                                              | ≤ 30 KB                                                                                                                                           |
+| Total post-page weight excluding images and web fonts (HTML + CSS + JS) | ≤ 60 KB                                                                                                                                           |
+| Web fonts per page (compressed `.woff2`)                                | ≤ _N_ KB, set from Phase 0 measurements ([proposal 0001](./docs/proposals/0001-visual-polish-with-oss.md) §3.8); 0 KB for presets on system fonts |
+| Largest Contentful Paint (mid-range phone, 4G)                          | < 1.5 s                                                                                                                                           |
+| Cumulative Layout Shift                                                 | < 0.05                                                                                                                                            |
+| Lighthouse: Performance / Accessibility / Best Practices / SEO          | ≥ 95 each                                                                                                                                         |
+| Full site build, 200 posts                                              | < 30 s                                                                                                                                            |
 
 **Images.** Uploaded images are optimized at build time: resized to a sensible maximum, compressed, converted to modern formats with fallbacks, given explicit `width`/`height` (eliminating layout shift), `loading="lazy"` below the fold, and responsive `srcset`.
 
@@ -469,6 +498,17 @@ Three lessons from the reference project are requirements here:
 3. **One image lives in one place.** The reference project shipped ~9 MB of duplicated images across two directories before this was caught.
 
 **No runtime third-party requests.** No CDN fonts by default, no tracking, no embeds, no analytics beacon. A page makes requests to its own origin only.
+
+**Web fonts.** Where a preset uses web fonts, they are:
+
+- open-licensed;
+- self-hosted from the site's own origin;
+- installed from lockfile-pinned packages, never downloaded from a font service at build time;
+- loaded with `font-display: swap` and metric-matched fallbacks, so they never block first paint or shift layout.
+
+A preset that uses no web font ships none. Same-origin delivery and the font budget are both checked in CI.
+
+**JavaScript allowance.** The ≤ 20 KB allowance stays reserved for a future theme enhancement. Page transitions don't use it: they are native CSS view transitions and ship 0 KB of JavaScript.
 
 ## 12. Deployment
 
@@ -589,7 +629,7 @@ The MVP three are chosen by where non-technical indie writers actually keep long
 ### Behaviour
 
 - **An imported post is an ordinary post.** Output conforms exactly to the §4 content model. There are no import-only frontmatter fields, no build-time special cases, and nothing that marks a file as foreign. The content model does not change to accommodate import.
-- **Writes only to `content/`**, plus the report. It never edits `site.config.ts`, core, or theme files, and never deletes a file. Where source categories suggest sections, the report prints a ready-to-paste `sections` snippet — the helper decides.
+- **Writes only to `content/`** (never to `content/settings/`), plus the report. It never edits `site.config.ts`, core, or theme files, and never deletes a file. Where source categories suggest sections, the report prints a ready-to-paste `sections` snippet — the helper decides.
 - **Validated by the build's own schema** (ADR-10). An import is not complete until the resulting site builds.
 - **Posts map to posts, pages to pages.** Title, original publication date and timezone, slug, tags, excerpt, and body carry across.
 - **Categories become tags by default.** An optional mapping file assigns source categories to declared sections; unmapped posts go to the default section.
@@ -661,14 +701,12 @@ Recorded so they are not forgotten, and fenced so they do not leak into scope. *
 - Full-body search; fuzzy and transliteration matching
 - Computed related-posts by similarity
 - Generated per-post OG images from the title
-- Reading progress, table of contents, footnote popovers
-- Optional dark mode as a contract-level theme requirement
+- Table of contents
 
 **Ecosystem & operations**
 
 - **Extracting the core into a versioned npm package** (the intended long-term shape — see §7)
-- **Theme #2 (Journal: cover images, card grids, section landings) — planned fast-follow**, and the real test of the theme contract
-- Theme #3 (Personal/portfolio: author-forward hero, photo + bio) and a wider theme gallery
+- **Additional themes, ported from open-source designs (§7)** — first a Journal structure (cover images, card grids, section landings), then Personal/portfolio (author-forward hero, photo + bio); each selectable from the browser editor
 - Additional presets contributed by others
 - A `create-*` scaffolding CLI for one-command setup
 - Medium and Ghost importers (Phase I-4, §21); further import sources only on real writer demand
@@ -698,12 +736,13 @@ Their technical consequences, stated here so implementation decisions can be che
 - **No vendor-specific code in the core.** Host differences live in adapters.
 - **No speculative abstraction.** Three similar lines beat a premature framework. The core is extracted into a package after real sites prove where the boundary is, not before.
 - **No sync with other platforms.** Import is a one-way, one-time local command. Nothing polls, mirrors, or cross-posts, and nothing reads subscriber or member data.
+- **Appearance is chosen, not built.** The writer picks from curated, named themes, presets, palettes, and font pairings that pass the design rules (§7). There is no layout editing, no drag-and-drop, and no free-form colour or font field in the editor. That is the line between a configurable publication and a website builder.
 
 **The scope-creep test, in one question:** _does this let a writer write, manage, publish, or share their work — and can it be delivered as static files with no server?_ Two noes, or one no on the second, means it's out.
 
 ## 21. Delivery plan — content import
 
-This plan covers content import only; the core MVP build order is not yet phased in this document. Import depends on two core pieces existing first: **the content schema** (§4, ADR-10) and **the example site used as the CI fixture** (ADR-11). Once those exist, import can proceed in parallel with theme work.
+This plan covers content import only; the core MVP build order is not yet phased in this document. Visual and appearance work is phased in its design proposals: [0001](./docs/proposals/0001-visual-polish-with-oss.md) (Phases 0–3: measure fonts and choose the Devanagari face, zero-JS transitions, type, texture and extras) and [0002](./docs/proposals/0002-writer-selectable-appearance.md) (A-1 to A-5: theme resolver, appearance file and CMS panel, palette and font split, per-theme CI matrix, first ported theme). Import depends on two core pieces existing first: **the content schema** (§4, ADR-10) and **the example site used as the CI fixture** (ADR-11). Once those exist, import can proceed in parallel with theme work.
 
 **Phases I-0 to I-3 are MVP. Phase I-4 is post-MVP.**
 

@@ -52,8 +52,13 @@ other way around.
 `astro:content` or `site.config.ts` directly, that's a sign the data
 should be computed in the calling route instead and passed down as a prop.
 The one sanctioned exception is `BaseLayout.astro`, which reads
-`siteConfig.theme.preset` / `.tokens` / `.analytics` directly — those are
-genuinely site-wide, not per-page, concerns.
+`siteConfig.theme.preset` / `.tokens` / `.viewTransitions` / `.analytics`
+directly — those are genuinely site-wide, not per-page, concerns.
+Proposal 0002 (`docs/proposals/0002-writer-selectable-appearance.md`) adds
+the independently chosen palette and font pairing to that same list. Once
+it lands, the appearance values come from `content/settings/appearance.yml`
+merged into `siteConfig.theme`; the exception's scope stays "site-wide
+appearance", nothing per-page.
 
 ## Things that look like bugs but aren't
 

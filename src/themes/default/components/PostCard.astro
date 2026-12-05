@@ -1,6 +1,7 @@
 ---
 import type { PostSummary, SiteMeta, UIStrings } from '../../../lib/theme/contract';
 import Cover from './Cover.astro';
+import { coverTransitionName } from '../transitions';
 
 interface Props {
   post: PostSummary;
@@ -8,23 +9,27 @@ interface Props {
   strings: UIStrings;
   /** Show the section label — off on a section's own index, where it's redundant. */
   showSection?: boolean;
+  /** The lead story: bigger frame, bigger type, eager-loaded (it's above the
+   * fold, so this also helps rather than hurts LCP). At most one per page. */
+  featured?: boolean;
 }
 
-const { post, site, strings, showSection = true } = Astro.props;
+const { post, site, strings, showSection = true, featured = false } = Astro.props;
 const formattedDate = new Intl.DateTimeFormat(site.language, { dateStyle: 'long' }).format(
   post.date,
 );
 ---
 
-<li class="post-list__item">
+<li class:list={['post-list__item', { 'post-list__item--featured': featured }]}>
   {post.cover && (
     <a href={post.href} tabindex="-1" aria-hidden="true">
       <Cover
         src={post.cover.src}
         alt=""
-        loading="lazy"
-        widths={[320, 640]}
-        sizes="(min-width: 40em) 640px, 100vw"
+        loading={featured ? 'eager' : 'lazy'}
+        widths={featured ? [640, 960, 1280] : [320, 640]}
+        sizes={featured ? '(min-width: 60em) 1200px, 100vw' : '(min-width: 40em) 640px, 100vw'}
+        transitionName={coverTransitionName(post.href)}
       />
     </a>
   )}

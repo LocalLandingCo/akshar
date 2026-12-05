@@ -1,5 +1,6 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { beforeAll, describe, expect, it } from 'vitest';
+import siteConfig from '../site.config';
 import {
   distExists,
   distFileExists,
@@ -82,7 +83,10 @@ describe('SEO tags present in served HTML (spec.md §9)', () => {
 });
 
 describe('weight budgets (spec.md §11, compressed)', () => {
-  it('every page ships 0 KB of JS, except /search/ which stays under 20 KB', () => {
+  it('every page ships 0 KB of JS, except /search/, which stays under 20 KB', () => {
+    // Strict regardless of theme.viewTransitions: page transitions are a CSS
+    // rule now (proposal 0001 §3.1), so they cost no JS. If this fails after
+    // a theme change, something reintroduced a script on reading pages.
     for (const file of listHtmlFiles()) {
       const bytes = pageScriptBytes(readDist(file));
       if (urlPathFor(file) === '/search/') {
@@ -91,6 +95,19 @@ describe('weight budgets (spec.md §11, compressed)', () => {
         expect(bytes).toBeLessThan(20 * KB);
       } else {
         expect(bytes, `${file} should ship 0 KB of JS`).toBe(0);
+      }
+    }
+  });
+
+  it('the view-transition rule is on every page exactly when theme.viewTransitions is set', () => {
+    for (const file of listHtmlFiles()) {
+      const html = readDist(file);
+      if (siteConfig.theme.viewTransitions) {
+        expect(html, `${file} should opt in to view transitions`).toContain('@view-transition');
+      } else {
+        expect(html, `${file} should not opt in to view transitions`).not.toContain(
+          '@view-transition',
+        );
       }
     }
   });
