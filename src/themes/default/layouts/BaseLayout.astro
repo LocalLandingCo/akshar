@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import SEOHead from '../../../lib/seo/SEOHead.astro';
 import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
 import { loadPresetCss } from '../../../lib/theme/presets';
@@ -34,13 +33,26 @@ const tokenOverrideEntries = Object.entries(siteConfig.theme.tokens);
 const tokenOverrideCss = tokenOverrideEntries.length
   ? `:root {\n${tokenOverrideEntries.map(([key, value]) => `  --${key}: ${value};`).join('\n')}\n}`
   : '';
+
+// Native cross-document view transitions (proposal 0001 §3.1): a CSS rule,
+// not a script — pages still ship 0 KB of JS. Inlined rather than put in
+// base.css because it's a build-time choice from site.config.ts (same
+// reason as the preset). Browsers without support just navigate normally;
+// reduced-motion users get no animation.
+const viewTransitionCss = siteConfig.theme.viewTransitions
+  ? `@media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }`
+  : '';
 ---
 
 <html lang={site.language} dir={site.dir}>
   <head>
     <style is:global set:html={presetCss}></style>
     {tokenOverrideCss && <style is:global set:html={tokenOverrideCss}></style>}
-    {siteConfig.theme.viewTransitions && <ClientRouter />}
+    {viewTransitionCss && <style is:global set:html={viewTransitionCss}></style>}
     <SEOHead
       title={title}
       siteTitle={site.title}

@@ -12,15 +12,18 @@ interface Props {
   sizes: string;
   /**
    * Matches this image to the same-named one on the page navigated to/from,
-   * so Astro's View Transitions (when `theme.viewTransitions` is on) morph
-   * the card thumbnail into the post's hero image instead of cross-fading
-   * two unrelated elements. Ignored entirely when transitions are off.
+   * so the browser's native view transition (when `theme.viewTransitions`
+   * is on) morphs the card thumbnail into the post's hero image instead of
+   * cross-fading two unrelated elements. Set as a plain inline
+   * `view-transition-name` — Astro's `transition:name` directive belongs to
+   * its ClientRouter, which we no longer ship. Inert when transitions are off.
    */
   transitionName?: string;
 }
 
 const { src, alt, loading, widths, sizes, transitionName } = Astro.props;
 const isProcessed = typeof src !== 'string';
+const style = transitionName ? `view-transition-name: ${transitionName}` : undefined;
 ---
 
 {isProcessed ? (
@@ -31,17 +34,11 @@ const isProcessed = typeof src !== 'string';
     sizes={sizes}
     formats={['avif', 'webp']}
     loading={loading}
-    transition:name={transitionName}
+    style={style}
   />
 ) : (
   // A CMS-uploaded cover: a plain public/ path, not run through
   // astro:assets (content.config.ts explains why) — a real <img>, just
   // without responsive variants or known intrinsic dimensions.
-  <img
-    src={withBase(src as string)}
-    alt={alt}
-    loading={loading}
-    decoding="async"
-    transition:name={transitionName}
-  />
+  <img src={withBase(src as string)} alt={alt} loading={loading} decoding="async" style={style} />
 )}

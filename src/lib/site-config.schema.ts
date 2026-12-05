@@ -68,14 +68,13 @@ const themeSchema = z.object({
   /** Individual token overrides on top of the chosen preset (spec.md §7 — "the personality"). */
   tokens: z.record(z.string(), z.string()).default({}),
   /**
-   * Astro's native View Transitions (astro:transitions) for animated
-   * navigation between pages. Off by default — a fresh template still
-   * ships 0 KB of JS everywhere (spec.md §11); this is the one "theme
-   * enhancement" the budget table explicitly reserves room for (≤20 KB,
-   * opt-in). Progressive enhancement either way: navigation still works,
-   * just without the animation, if JS is off or unsupported.
+   * Animated navigation between pages via the browser's native
+   * cross-document view transitions — a CSS rule, not a script, so pages
+   * still ship 0 KB of JS (spec.md §11). On by default (proposal 0001, D1);
+   * set `false` for hard cuts. Browsers without support simply navigate
+   * normally, and reduced-motion users never get the animation.
    */
-  viewTransitions: z.boolean().default(false),
+  viewTransitions: z.boolean().default(true),
 });
 
 /** Reserved top-level URL segments — a section id or page slug colliding with

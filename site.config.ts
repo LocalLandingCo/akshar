@@ -28,7 +28,6 @@ export default defineSiteConfig({
   theme: {
     name: 'default',
     preset: 'kagad',
-    viewTransitions: true,
   },
 
   features: {

@@ -42,8 +42,12 @@ Derived from `mission.md`, `spec.md` §11/§14/§20 and ADR-6/7/11/13:
 
 ### 3.1 Native CSS view transitions, replacing `<ClientRouter />` (requirement)
 
-**Today (uncommitted):** `theme.viewTransitions: true` renders Astro's
-`<ClientRouter />` in `BaseLayout.astro`. That ships a client-side router
+**Status: implemented (Phase 1).** The shared-element "verify first" item
+was resolved by not relying on `transition:name` at all: `Cover.astro` sets
+`view-transition-name` as an inline style.
+
+**Before:** `theme.viewTransitions: true` rendered Astro's
+`<ClientRouter />` in `BaseLayout.astro`. That shipped a client-side router
 script on **every** page, which is why the build-output JS test had to be
 relaxed to a 20 KB allowance site-wide.
 
