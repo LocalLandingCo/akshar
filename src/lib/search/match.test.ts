@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SearchEntry } from './index';
+import { toSearchEntry } from './index';
 import { searchEntries } from './match';
 
 function entry(overrides: Partial<SearchEntry>): SearchEntry {
@@ -57,5 +58,32 @@ describe('searchEntries', () => {
   it('excludes entries with no match', () => {
     const entries = [entry({ title: 'A Quiet Hour' })];
     expect(searchEntries(entries, 'xyzzy')).toEqual([]);
+  });
+
+  it('finds a Devanagari post from a casual Latin query (proposal 0003 §7.4)', () => {
+    const bhet = toSearchEntry({
+      href: '/poems/भेट/',
+      title: 'भेट',
+      date: new Date('2026-01-01'),
+      excerpt: '',
+      section: { id: 'poems', label: 'Poems', href: '/poems/' },
+      tags: [{ name: 'संध्याकाळ', href: '/tags/संध्याकाळ/' }],
+    });
+    const other = entry({ title: 'An English essay' });
+    expect(searchEntries([other, bhet], 'bhet').map((r) => r.entry.href)).toEqual(['/poems/भेट/']);
+    expect(searchEntries([other, bhet], 'Sandhyakal')).toHaveLength(1);
+  });
+
+  it('ranks a direct match above a transliteration match', () => {
+    const direct = entry({ title: 'bheta notes', href: '/a/' });
+    const translit = entry({ title: 'भेट', latin: 'bheta', href: '/b/' });
+    expect(searchEntries([translit, direct], 'bheta').map((r) => r.entry.href)).toEqual([
+      '/a/',
+      '/b/',
+    ]);
+  });
+
+  it('ignores transliteration for queries under 3 letters', () => {
+    expect(searchEntries([entry({ title: 'भेट', latin: 'bheta' })], 'bh')).toEqual([]);
   });
 });

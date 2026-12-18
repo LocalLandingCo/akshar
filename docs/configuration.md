@@ -76,7 +76,7 @@ navigation: [
 
 ```ts
 theme: {
-  name: 'default',          // the only theme in the MVP
+  name: 'prabha',            // 'prabha' (default, card-based) or 'saral' (minimal, text-first)
   preset: 'kagad',           // one of the six — see docs/theme-contract.md
   tokens: {                    // optional: override individual tokens on top of the preset
     'color-accent': '#2e7d5b',
@@ -85,8 +85,10 @@ theme: {
 },
 ```
 
-`preset` is validated against the actual files in `src/presets/` — an
-unknown id fails the build and lists the valid ones. `tokens` keys are
+`name` picks the theme folder under `src/themes/` — see
+[`docs/themes.md`](./themes.md) for what each looks like. `preset` is
+validated against the actual files in `src/presets/` — an unknown id (of
+either) fails the build and lists the valid ones. `tokens` keys are
 CSS custom property names _without_ the `--` prefix; see
 `docs/theme-contract.md` for the full token list.
 
@@ -107,11 +109,17 @@ features: {
   rss: true,               // /rss.xml and /<section>/rss.xml
   rssFullContent: false,     // full post HTML in the feed vs. a summary
   readingTime: true,           // "N min read" on posts
+  share: true,                   // "Share this" links on posts (WhatsApp, Facebook, X, email)
 },
 ```
 
 All default to the values shown. `rss: false` removes the feeds and the
 `<link rel="alternate">` auto-discovery tag, not just the nav entry.
+
+`share` adds plain "share this" links to each post. They are ordinary
+links, not embeds or scripts: nothing is requested from WhatsApp,
+Facebook or X until a reader clicks one, and no tracking parameters are
+added. Themes without a share block (`saral`) ignore it.
 
 ## Analytics
 

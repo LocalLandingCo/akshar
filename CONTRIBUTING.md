@@ -39,7 +39,7 @@ CI runs the full sequence regardless. The pre-commit hook formats and lints
 staged files automatically — don't fight it, and don't bypass it without a
 reason you'd defend in review.
 
-If you touched the default theme (`src/themes/default/`) or a preset
+If you touched a theme (`src/themes/`) or a preset
 (`src/presets/`), also run `npm run lhci` locally — CI runs it too, but
 catching a score regression before pushing is faster.
 

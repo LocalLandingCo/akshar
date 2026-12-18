@@ -1,0 +1,32 @@
+---
+import type { PageFull, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  page: PageFull;
+  image?: { url: string; alt: string };
+}
+
+const { site, strings, page, image } = Astro.props;
+const Content = page.Content as import('astro/runtime/server/index.js').AstroComponentFactory;
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={page.title}
+  description={page.description ?? site.description}
+  canonicalUrl={page.canonicalUrl}
+  image={image}
+>
+  <div class="section container container--narrow">
+    <article class="card card--reading card--padded">
+      <h1 class="page-title">{page.title}</h1>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </div>
+</BaseLayout>

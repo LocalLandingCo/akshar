@@ -1,0 +1,180 @@
+---
+import type { SiteMeta, TagRef, UIStrings } from '../../../lib/theme/contract';
+import { searchIndexHref } from '../../../lib/urls';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import ListingHeader from '../components/ListingHeader.astro';
+import SearchField from '../components/SearchField.astro';
+import TagPills from '../components/TagPills.astro';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+// The one page with JavaScript (spec.md §11 allows it here): it loads the
+// build-time index on first use, and reads `?q=` so the NavBar's plain GET
+// form lands here with results already showing. Results render as the same
+// cards the listings use, minus the cover (the index carries no images).
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  tags: TagRef[];
+  archiveHref: string;
+  canonicalUrl: string;
+}
+
+const { site, strings, tags, archiveHref, canonicalUrl } = Astro.props;
+const t = prabhaStrings(site.language);
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={strings.search.title}
+  description={strings.search.title}
+  canonicalUrl={canonicalUrl}
+  noindex
+>
+  <div class="section container">
+    <ListingHeader
+      title={strings.search.title}
+      backHref={site.homeHref}
+      backLabel={t.backTo(strings.nav.homeLabel)}
+    />
+    <div class="search-page" data-index-href={searchIndexHref()} data-lang={site.language}>
+      <SearchField
+        action={canonicalUrl}
+        label={strings.search.inputLabel}
+        placeholder={strings.search.placeholder}
+        size="lg"
+        id="search-input"
+      />
+      <noscript>
+        <p class="empty">{strings.search.noJsMessage}</p>
+      </noscript>
+      <p class="muted search-page__status" data-search-status aria-live="polite">
+        {strings.search.prompt}
+      </p>
+      <div class="empty" data-search-empty hidden>
+        <Icon name="search-x" class="icon--xl" />
+        <p>{strings.search.noResults}</p>
+      </div>
+      <ul class="grid" data-search-results></ul>
+    </div>
+
+    <section class="section search-page__browse" aria-labelledby="browse-heading">
+      <h2 id="browse-heading" class="section-heading">
+        {strings.search.browseHeading}
+      </h2>
+      <TagPills tags={tags} center />
+      <div class="stack-actions">
+        <Button href={archiveHref} variant="ghost">
+          {t.viewArchive}
+          <Icon name="arrow-right" />
+        </Button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import type { SearchEntry } from '../../../lib/search';
+    import { searchEntries } from '../../../lib/search/match';
+    import { formatDate, isLatinText } from '../lib';
+
+    const root = document.querySelector<HTMLElement>('.search-page');
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+    const status = document.querySelector<HTMLElement>('[data-search-status]');
+    const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+    const list = document.querySelector<HTMLUListElement>('[data-search-results]');
+
+    if (root && input && status && empty && list) {
+      const statusEl = status;
+      const emptyEl = empty;
+      const listEl = list;
+      const language = root.dataset.lang ?? 'en';
+      const promptText = statusEl.textContent?.trim() ?? '';
+
+      let indexPromise: Promise<SearchEntry[]> | null = null;
+      const loadIndex = (): Promise<SearchEntry[]> =>
+        (indexPromise ??= fetch(root.dataset.indexHref ?? '').then((r) => r.json()));
+
+      function el<K extends keyof HTMLElementTagNameMap>(
+        tag: K,
+        className: string,
+        text?: string,
+      ): HTMLElementTagNameMap[K] {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      // Same anatomy as PostCard.astro: one stretched link per card.
+      function card(entry: SearchEntry): HTMLLIElement {
+        const li = document.createElement('li');
+        const article = el('article', 'card post-card elevate');
+        const body = el('div', 'post-card__body');
+        const badge = el(
+          'span',
+          isLatinText(entry.sectionLabel) ? 'badge badge--latin' : 'badge',
+          entry.sectionLabel,
+        );
+        const heading = el('h2', 'post-card__title');
+        const link = el('a', '', entry.title);
+        link.href = entry.href;
+        heading.append(link);
+        const excerpt = el('p', 'post-card__excerpt', entry.excerpt);
+        const foot = el('div', 'post-card__foot');
+        const meta = el('div', 'meta');
+        const time = el(
+          'time',
+          'meta__item meta__item--date',
+          formatDate(language, new Date(entry.date)),
+        );
+        time.dateTime = entry.date;
+        meta.append(time);
+        foot.append(meta);
+        body.append(badge, heading, excerpt, foot);
+        article.append(body);
+        li.append(article);
+        return li;
+      }
+
+      async function run(raw: string) {
+        const query = raw.trim();
+        if (!query) {
+          statusEl.textContent = promptText;
+          emptyEl.hidden = true;
+          listEl.replaceChildren();
+          return;
+        }
+        const matches = searchEntries(await loadIndex(), query).map((r) => r.entry);
+        statusEl.textContent = '';
+        emptyEl.hidden = matches.length > 0;
+        listEl.replaceChildren(...matches.map(card));
+      }
+
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        const value = input.value;
+        timer = setTimeout(() => {
+          const url = new URL(location.href);
+          if (value.trim()) url.searchParams.set('q', value);
+          else url.searchParams.delete('q');
+          history.replaceState(null, '', url);
+          void run(value);
+        }, 150);
+      });
+      input.form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        void run(input.value);
+      });
+
+      const initial = new URLSearchParams(location.search).get('q');
+      if (initial) {
+        input.value = initial;
+        void run(initial);
+      }
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import type { PostSummary, SectionRef, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import ListingHeader from '../components/ListingHeader.astro';
+import PostGrid from '../components/PostGrid.astro';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  section: SectionRef & { description?: string };
+  posts: PostSummary[];
+  canonicalUrl: string;
+  image?: { url: string; alt: string };
+}
+
+const { site, strings, section, posts, canonicalUrl, image } = Astro.props;
+const t = prabhaStrings(site.language);
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={section.label}
+  description={section.description ?? strings.section.description(section.label)}
+  canonicalUrl={canonicalUrl}
+  image={image}
+>
+  <div class="section container">
+    <ListingHeader
+      title={section.label}
+      backHref={site.homeHref}
+      backLabel={t.backTo(strings.nav.homeLabel)}
+      description={section.description}
+      count={t.postCount(posts.length)}
+    />
+    {posts.length > 0 ? (
+      <PostGrid
+        posts={posts}
+        site={site}
+        strings={strings}
+        level={2}
+        showSection={false}
+        eager={2}
+      />
+    ) : (
+      <div class="empty">
+        <p>{strings.common.noPostsYet}</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

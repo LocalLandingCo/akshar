@@ -1,0 +1,53 @@
+/* `prabha` derived tokens (proposal 0003 §4.1).
+ *
+ * The theme defines no colour literals and no font names: every colour
+ * below is mixed from the active preset's contract tokens, so it follows
+ * light/dark mode and every palette automatically. The `--_` prefix marks
+ * theme-private names; a writer's `theme.tokens` override targets contract
+ * tokens only, so these can change without breaking anyone.
+ *
+ * src/themes/prabha/contrast.test.ts reads the `color-mix()` lines below
+ * and checks the results against every preset. Keep each one on a single
+ * line in this exact form, or that test can't see it. */
+:root {
+  /* Type roles. `--font-display` is an optional contract token (presets may
+   * set it); without it, headings use the interface face. */
+  --_display: var(--font-display, var(--font-ui));
+
+  /* Surface ladder: page → band → card → tint (§2.4) */
+  --_band: color-mix(in oklab, var(--color-surface) 45%, var(--color-bg));
+  --_card: var(--color-surface);
+  --_tint: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface));
+  --_secondary: color-mix(in oklab, var(--color-text) 8%, var(--color-bg));
+  /* Accent as text or an icon on a surface: pulled a quarter of the way
+   * toward the text colour, so a light accent (a saffron, a gold) still
+   * reads on a card or tint. The wordmark on the page uses the pure accent. */
+  --_accent-ink: color-mix(in oklab, var(--color-accent) 75%, var(--color-text));
+  --_hairline: color-mix(in oklab, var(--color-border) 35%, transparent);
+  --_hairline-strong: color-mix(in oklab, var(--color-border) 65%, transparent);
+
+  /* Elevation washes (§4.2): the text colour at low alpha reads on any
+   * surface, light or dark, with no separate dark-mode rule. */
+  --_wash-1: color-mix(in srgb, var(--color-text) 4%, transparent);
+  --_wash-2: color-mix(in srgb, var(--color-text) 9%, transparent);
+
+  /* Shadows, also from the text colour so they still read in dark mode */
+  --_shadow-sm: 0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent);
+  --_shadow-lg: 0 12px 28px -10px color-mix(in srgb, var(--color-text) 28%, transparent);
+
+  /* The one exception to "no literals": a caption laid over a photograph
+   * sits on the photo, not on a palette surface, so it needs a dark scrim
+   * and light text whatever the palette is. */
+  --_scrim: rgb(0 0 0 / 0.72);
+  --_on-scrim: rgb(255 255 255);
+
+  /* Radius ladder from the preset's single --radius */
+  --_r-control: var(--radius);
+  --_r-card: calc(var(--radius) * 2);
+  --_r-pill: 999px;
+
+  /* Layout widths */
+  --_container: 72rem;
+  --_narrow: 48rem;
+  --_gutter: clamp(1rem, 4vw, 1.5rem);
+}

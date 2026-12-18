@@ -1,3 +1,4 @@
+import { load } from 'cheerio';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { beforeAll, describe, expect, it } from 'vitest';
 import siteConfig from '../site.config';
@@ -182,5 +183,114 @@ describe('no internal link 404s', () => {
       .filter(isInternalHref)
       .filter((href) => !resolvesInDist(href));
     expect(broken, `broken links on ${file}`).toEqual([]);
+  });
+});
+
+describe('no third-party requests (spec.md §14, §16)', () => {
+  // Links to other sites (share, social, a post's own outbound links) are
+  // fine: nothing is fetched until a reader clicks. Anything the browser
+  // loads by itself — images, scripts, stylesheets, fonts, iframes — must be
+  // same-origin. The one sanctioned exception is the writer's opt-in
+  // analytics script.
+  const analyticsSrc = siteConfig.analytics?.src;
+
+  it.each(listHtmlFiles())('%s loads nothing from another origin', (file) => {
+    const $ = load(readDist(file));
+    const external: string[] = [];
+    $('[src], link[href], [srcset]').each((_, el) => {
+      const node = $(el);
+      if (
+        node.is('link') &&
+        !/stylesheet|preload|modulepreload|icon/.test(node.attr('rel') ?? '')
+      ) {
+        return;
+      }
+      for (const value of [node.attr('src'), node.attr('href'), node.attr('srcset')]) {
+        if (value && /^(https?:)?\/\//.test(value.trim()) && value !== analyticsSrc) {
+          external.push(value);
+        }
+      }
+    });
+    expect(external).toEqual([]);
+  });
+});
+
+// Proposal 0003 §8: gates specific to the `prabha` theme's markup. They
+// run only when it's the built theme (CI builds every theme in turn).
+describe.runIf(siteConfig.theme.name === 'prabha')('prabha theme (proposal 0003 §8)', () => {
+  const htmlFiles = listHtmlFiles();
+  const postFiles = htmlFiles.filter(
+    (file) => /^\/[^/]+\/[^/]+\/index\.html$/.test(file) && !file.startsWith('/tags/'),
+  );
+
+  it('found the post pages to check', () => {
+    expect(postFiles.length).toBeGreaterThan(3);
+  });
+
+  it.each(htmlFiles)('%s: every post card has exactly one link to its post', (file) => {
+    const $ = load(readDist(file));
+    $('article.post-card').each((_, card) => {
+      const links = $(card).find('a').not('.pills a');
+      expect(links.length, `a card on ${file}`).toBe(1);
+    });
+  });
+
+  it.each(htmlFiles)('%s: inline icon markup stays under 6 KB', (file) => {
+    // Icons are inlined SVG; each one counts toward the page's HTML. Past
+    // this budget, switch to a per-page <symbol> sprite (0003 §8). Icons
+    // that repeat per card are CSS masks, so this doesn't grow with posts.
+    const html = readDist(file);
+    const svgBytes = (html.match(/<svg[\s\S]*?<\/svg>/g) ?? []).reduce(
+      (total, svg) => total + Buffer.byteLength(svg, 'utf-8'),
+      0,
+    );
+    expect(svgBytes).toBeLessThan(6 * KB);
+  });
+
+  it.each(htmlFiles)('%s: uppercase and tracking only ever land on Latin labels', (file) => {
+    const $ = load(readDist(file));
+    $('.badge--latin').each((_, el) => {
+      expect($(el).text()).not.toMatch(/[ऀ-ॿ]/);
+    });
+  });
+
+  it('the home page LCP image (first spotlight slide) loads eagerly at high priority', () => {
+    const $ = load(readDist('/index.html'));
+    const slides = $('.spotlight__slide img');
+    if (slides.length === 0) return; // fewer than two covers: no spotlight
+    expect(slides.first().attr('loading')).toBe('eager');
+    expect(slides.first().attr('fetchpriority')).toBe('high');
+    slides.slice(1).each((_, img) => expect($(img).attr('loading')).toBe('lazy'));
+  });
+
+  it('view-transition names are unique on every page (a duplicate cancels the transition)', () => {
+    for (const file of htmlFiles) {
+      const names = [...readDist(file).matchAll(/view-transition-name: ?([^;"]+)/g)].map(
+        (m) => m[1],
+      );
+      expect(new Set(names).size, file).toBe(names.length);
+    }
+  });
+
+  it.each(postFiles)('%s: share links match features.share', (file) => {
+    const $ = load(readDist(file));
+    const hrefs = $('.share-card a')
+      .map((_, a) => $(a).attr('href'))
+      .get();
+    if (siteConfig.features.share) {
+      expect(hrefs.some((href) => href.startsWith('https://wa.me/?text='))).toBe(true);
+      expect(hrefs.some((href) => href.startsWith('mailto:?subject='))).toBe(true);
+      for (const href of hrefs) expect(href).not.toMatch(/utm_|fbclid/);
+    } else {
+      expect(hrefs).toEqual([]);
+    }
+  });
+
+  it('the search form works without JavaScript: a GET to the search page with q', () => {
+    const $ = load(readDist('/index.html'));
+    const form = $('form[role="search"]').first();
+    expect(form.attr('method')).toBe('get');
+    expect(form.attr('action')).toBe('/search/');
+    expect(form.find('input[name="q"]').length).toBe(1);
   });
 });

@@ -1,0 +1,75 @@
+---
+import type { PostSummary, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import { formatDate } from '../lib';
+import Badge from './Badge.astro';
+import Cover from './Cover.astro';
+import CoverPlaceholder from './CoverPlaceholder.astro';
+import TagPills from './TagPills.astro';
+import { coverTransitionName } from './transitions';
+
+// [REF]'s ContentCard anatomy (0003 §2.3), with one link instead of two:
+// the title's link is stretched over the whole card (components.css), so a
+// keyboard or screen-reader user meets each card once. Tag pills sit above
+// it and stay independently clickable.
+
+interface Props {
+  post: PostSummary;
+  site: SiteMeta;
+  strings: UIStrings;
+  /** Card title heading level: 2 directly under a page title, 3 under a section heading. */
+  level?: 2 | 3;
+  showSection?: boolean;
+  /** Above the fold: load the cover eagerly. */
+  eager?: boolean;
+  /** Morph this card's cover into the post hero on navigation (unique per page). */
+  transition?: boolean;
+}
+
+const {
+  post,
+  site,
+  strings,
+  level = 3,
+  showSection = true,
+  eager = false,
+  transition = true,
+} = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<article class="card post-card elevate">
+  <div class="post-card__media">
+    {post.cover ? (
+      <Cover
+        src={post.cover.src}
+        alt={post.cover.alt}
+        loading={eager ? 'eager' : 'lazy'}
+        widths={[400, 640, 960]}
+        sizes="(min-width: 76rem) 35rem, (min-width: 44rem) 46vw, 92vw"
+        transitionName={transition ? coverTransitionName(post.href) : undefined}
+      />
+    ) : (
+      <CoverPlaceholder title={post.title} language={site.language} />
+    )}
+  </div>
+  <div class="post-card__body">
+    {showSection && <Badge label={post.section.label} />}
+    <Heading class="post-card__title">
+      <a href={post.href}>{post.title}</a>
+    </Heading>
+    <p class="post-card__excerpt">{post.excerpt}</p>
+    <div class="post-card__foot">
+      <div class="meta">
+        <span class="meta__item meta__item--date">
+          <time datetime={post.date.toISOString()}>{formatDate(site.language, post.date)}</time>
+        </span>
+        {post.readingTimeMinutes !== undefined && (
+          <span class="meta__item meta__item--time">
+            {strings.post.readingTime(post.readingTimeMinutes)}
+          </span>
+        )}
+      </div>
+      <TagPills tags={post.tags} label={strings.post.tagsLabel} size="sm" />
+    </div>
+  </div>
+</article>

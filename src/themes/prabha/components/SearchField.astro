@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+
+// A plain GET form (0003 §6.4): with or without JavaScript it lands on the
+// search page with `?q=…`, which the search page's script reads on load.
+
+interface Props {
+  action: string;
+  label: string;
+  placeholder: string;
+  size?: 'md' | 'lg';
+  class?: string;
+  /** Only the search page's own field gets an id its script can find. */
+  id?: string;
+}
+
+const { action, label, placeholder, size = 'md', class: className, id } = Astro.props;
+---
+
+<form class={className} role="search" action={action} method="get" data-search-form>
+  <label class:list={['search-field', { 'search-field--lg': size === 'lg' }]}>
+    <span class="visually-hidden">{label}</span>
+    <Icon name="search" />
+    <input id={id} type="search" name="q" placeholder={placeholder} autocomplete="off" />
+  </label>
+</form>

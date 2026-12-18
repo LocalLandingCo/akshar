@@ -5,8 +5,8 @@ import { getSection, isVisible, sortByDateDesc, toPostSummary } from '../../lib/
 import { siteShareImage } from '../../lib/seo/image';
 import { buildSiteMeta } from '../../lib/theme/site-meta';
 import { absoluteUrl, sectionHref } from '../../lib/urls';
-import SectionIndex from '../../themes/default/layouts/SectionIndex.astro';
-import strings from '../../themes/default/strings';
+import SectionIndex from '@theme/layouts/SectionIndex.astro';
+import { stringsFor } from '@theme/strings';
 
 export function getStaticPaths() {
   return siteConfig.sections.map((section) => ({ params: { section: section.id } }));
@@ -16,6 +16,7 @@ const { section: sectionId } = Astro.params;
 // Safe: getStaticPaths only ever generates a path for a configured section.
 const sectionConfig = siteConfig.sections.find((s) => s.id === sectionId)!;
 
+const strings = stringsFor(siteConfig.language);
 const allPosts = await getCollection('posts');
 const allPages = await getCollection('pages');
 const posts = sortByDateDesc(

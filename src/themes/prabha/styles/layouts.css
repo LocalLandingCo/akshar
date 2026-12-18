@@ -1,0 +1,112 @@
+/* `prabha` page-level layout (proposal 0003 §5). */
+
+/* -- Post ------------------------------------------------------------------ */
+
+.post__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.post__header .page-title {
+  margin-block: 0;
+}
+
+.back-link {
+  margin-inline-start: -0.75rem;
+}
+
+.post__hero {
+  margin-bottom: var(--space-5);
+}
+
+.post__hero img {
+  width: 100%;
+  max-block-size: 31.25rem;
+  object-fit: cover;
+  border-radius: var(--_r-card);
+  box-shadow: var(--_shadow-lg);
+}
+
+.post__body {
+  margin-bottom: var(--space-5);
+}
+
+/* -- Listings ---------------------------------------------------------------- */
+
+.listing-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.listing-header .page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0;
+}
+
+.page-title__icon {
+  color: var(--_accent-ink);
+}
+
+.listing-header__description {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+}
+
+.listing-header__count {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.archive-year + .archive-year {
+  margin-top: var(--space-6);
+}
+
+.archive-year__heading {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--_hairline-strong);
+  font-size: var(--text-2xl);
+}
+
+/* -- Search ------------------------------------------------------------------ */
+
+.search-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--_narrow);
+}
+
+.search-page .grid {
+  margin-top: var(--space-2);
+}
+
+.search-page__status:empty {
+  display: none;
+}
+
+.search-page__browse {
+  padding-bottom: 0;
+}
+
+/* -- 404 --------------------------------------------------------------------- */
+
+.not-found__tags {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--_hairline);
+}
+
+.not-found__tags .section-heading {
+  font-size: var(--text-lg);
+}

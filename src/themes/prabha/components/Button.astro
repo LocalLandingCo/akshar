@@ -1,0 +1,41 @@
+---
+// [REF]'s button recipe (ui/button.tsx), as plain CSS classes. A link when
+// given `href` (navigation is always a link, never a scripted button: 0003
+// §2.7), a <button> otherwise.
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md' | 'lg' | 'icon';
+  block?: boolean;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  block = false,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = [
+  'btn',
+  'elevate',
+  `btn--${variant}`,
+  size !== 'md' && `btn--${size}`,
+  block && 'btn--block',
+  className,
+];
+---
+
+{href ? (
+  <a href={href} class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}

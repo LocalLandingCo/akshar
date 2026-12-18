@@ -1,0 +1,50 @@
+---
+import type { ShareLink, SiteMeta } from '../../../lib/theme/contract';
+import type { IconName } from '../lib';
+import { prabhaStrings } from '../strings';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+// Plain outbound links built by the core (post.share). No window.open, no
+// SDK, nothing requested from any network until a reader clicks.
+
+interface Props {
+  links: ShareLink[];
+  site: SiteMeta;
+}
+
+const { links, site } = Astro.props;
+const t = prabhaStrings(site.language);
+const ICONS: Record<ShareLink['network'], IconName> = {
+  whatsapp: 'brand-whatsapp',
+  facebook: 'brand-facebook',
+  x: 'brand-x',
+  email: 'mail',
+};
+---
+
+{links.length > 0 && (
+  <aside class="card card--padded share-card" aria-labelledby="share-heading">
+    <h2 id="share-heading" class="share-card__heading">
+      <Icon name="share-2" />
+      {t.shareThis}
+    </h2>
+    <ul class="share-card__links">
+      {links.map((link) => (
+        <li>
+          <Button
+            href={link.href}
+            variant="outline"
+            size="icon"
+            aria-label={t.shareVia(link.label)}
+            title={t.shareVia(link.label)}
+            target={link.network === 'email' ? undefined : '_blank'}
+            rel="noopener noreferrer"
+          >
+            <Icon name={ICONS[link.network]} />
+          </Button>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
+import siteConfig from '../../../site.config';
 import { getAllTags, isVisible } from '../../lib/content/posts';
 import { buildSiteMeta } from '../../lib/theme/site-meta';
 import { absoluteUrl, archiveHref, searchHref, tagHref } from '../../lib/urls';
-import Search from '../../themes/default/layouts/Search.astro';
-import strings from '../../themes/default/strings';
+import Search from '@theme/layouts/Search.astro';
+import { stringsFor } from '@theme/strings';
+
+const strings = stringsFor(siteConfig.language);
 
 const allPosts = (await getCollection('posts')).filter(isVisible);
 const allPages = await getCollection('pages');

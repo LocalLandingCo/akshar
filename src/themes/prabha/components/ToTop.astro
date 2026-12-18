@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<a class="to-top elevate" href="#top" aria-label={label} title={label}>
+  <Icon name="arrow-up" class="icon--lg" />
+</a>

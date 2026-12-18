@@ -1,0 +1,25 @@
+---
+import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+}
+
+const { site, strings } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    {site.rssHref && (
+      <a class="pill elevate" href={site.rssHref}>
+        <Icon name="rss" />
+        {strings.footer.rssLabel}
+      </a>
+    )}
+    <p>
+      © {new Date().getFullYear()} {site.author.name} · {strings.footer.builtWith}
+    </p>
+  </div>
+</footer>

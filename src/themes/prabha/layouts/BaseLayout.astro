@@ -1,0 +1,108 @@
+---
+import SEOHead from '../../../lib/seo/SEOHead.astro';
+import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import { loadPresetCss } from '../../../lib/theme/presets';
+import siteConfig from '../../../../site.config';
+import Footer from '../components/Footer.astro';
+import Masthead from '../components/Masthead.astro';
+import NavBar from '../components/NavBar.astro';
+import ToTop from '../components/ToTop.astro';
+import { prabhaStrings } from '../strings';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/layouts.css';
+
+// Same head handling as every theme (preset, token overrides, view
+// transitions, SEO, analytics): this is the one file allowed to read
+// site-wide appearance settings from site.config.ts directly (CLAUDE.md).
+// It reads no keys beyond the ones `saral` reads.
+
+interface ShareImage {
+  url: string;
+  alt: string;
+}
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  type?: 'website' | 'article';
+  image?: ShareImage;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** The big wordmark header: home page only (decision P5). */
+  masthead?: boolean;
+}
+
+const {
+  site,
+  strings,
+  title,
+  description,
+  canonicalUrl,
+  type,
+  image,
+  jsonLd,
+  noindex,
+  masthead = false,
+} = Astro.props;
+const t = prabhaStrings(site.language);
+
+const presetCss = loadPresetCss(siteConfig.theme.preset);
+const tokenOverrideEntries = Object.entries(siteConfig.theme.tokens);
+const tokenOverrideCss = tokenOverrideEntries.length
+  ? `:root {\n${tokenOverrideEntries.map(([key, value]) => `  --${key}: ${value};`).join('\n')}\n}`
+  : '';
+
+// Native cross-document view transitions (0001 §3.1): a CSS rule, not a
+// script, so pages still ship 0 KB of JS.
+const viewTransitionCss = siteConfig.theme.viewTransitions
+  ? `@media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }`
+  : '';
+---
+
+<html lang={site.language} dir={site.dir}>
+  <head>
+    <style is:global set:html={presetCss}></style>
+    {tokenOverrideCss && <style is:global set:html={tokenOverrideCss}></style>}
+    {viewTransitionCss && <style is:global set:html={viewTransitionCss}></style>}
+    <SEOHead
+      title={title}
+      siteTitle={site.title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      type={type}
+      image={image}
+      rssHref={site.rssHref}
+      jsonLd={jsonLd}
+      noindex={noindex}
+    />
+    {siteConfig.analytics?.enabled && (
+      <script
+        is:inline
+        src={siteConfig.analytics.src}
+        {...siteConfig.analytics.attributes}
+      ></script>
+    )}
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#content">
+      {strings.nav.skipToContent}
+    </a>
+    {masthead && <Masthead site={site} />}
+    <NavBar site={site} strings={strings} brand={!masthead} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer site={site} strings={strings} />
+    <ToTop label={t.goToTop} />
+  </body>
+</html>

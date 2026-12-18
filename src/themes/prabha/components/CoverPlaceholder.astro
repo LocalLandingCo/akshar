@@ -1,0 +1,19 @@
+---
+import { firstGrapheme } from '../lib';
+
+// A post with no cover still gets a deliberate frame (0003 §4.3): the
+// accent tint and the title's first grapheme cluster, set large in the
+// display face. No image bytes, and the grid stays even for a poet who
+// never uploads a picture. Decorative, so hidden from assistive technology.
+
+interface Props {
+  title: string;
+  language: string;
+}
+
+const { title, language } = Astro.props;
+---
+
+<div class="cover-placeholder" aria-hidden="true">
+  <span>{firstGrapheme(title, language)}</span>
+</div>

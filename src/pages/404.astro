@@ -1,11 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
+import siteConfig from '../../site.config';
+import { getAllTags, isVisible } from '../lib/content/posts';
 import { buildSiteMeta } from '../lib/theme/site-meta';
-import NotFound from '../themes/default/layouts/NotFound.astro';
-import strings from '../themes/default/strings';
+import { tagHref } from '../lib/urls';
+import NotFound from '@theme/layouts/NotFound.astro';
+import { stringsFor } from '@theme/strings';
 
+const strings = stringsFor(siteConfig.language);
 const allPages = await getCollection('pages');
+const allPosts = (await getCollection('posts')).filter(isVisible);
+// A route onward from a dead end (spec.md §17); a theme may ignore it.
+const tags = getAllTags(allPosts).map((tag) => ({ name: tag, href: tagHref(tag) }));
 const site = buildSiteMeta(allPages, strings);
 ---
 
-<NotFound site={site} strings={strings} />
+<NotFound site={site} strings={strings} tags={tags} />

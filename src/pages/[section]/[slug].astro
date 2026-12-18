@@ -1,19 +1,23 @@
 ---
 import { getCollection, render } from 'astro:content';
+import siteConfig from '../../../site.config';
 import {
   getDescription,
   getSection,
   getSlug,
   isVisible,
+  sortByDateDesc,
   toPostSummary,
 } from '../../lib/content/posts';
+import { relatedPosts } from '../../lib/content/related';
 import { blogPostingJsonLd } from '../../lib/seo/json-ld';
 import { postShareImage } from '../../lib/seo/image';
+import { shareLinks } from '../../lib/seo/share';
 import { buildSiteMeta } from '../../lib/theme/site-meta';
 import { absoluteUrl } from '../../lib/urls';
 import type { PostFull } from '../../lib/theme/contract';
-import Post from '../../themes/default/layouts/Post.astro';
-import strings from '../../themes/default/strings';
+import Post from '@theme/layouts/Post.astro';
+import { stringsFor } from '@theme/strings';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -24,15 +28,22 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const strings = stringsFor(siteConfig.language);
 const allPages = await getCollection('pages');
+const allPosts = sortByDateDesc((await getCollection('posts')).filter(isVisible)).map(
+  toPostSummary,
+);
 const { Content } = await render(post);
 
 const summary = toPostSummary(post);
+const canonicalUrl = absoluteUrl(summary.href);
 const postFull: PostFull = {
   ...summary,
   Content,
   description: getDescription(post),
-  canonicalUrl: absoluteUrl(summary.href),
+  canonicalUrl,
+  ...relatedPosts(summary, allPosts),
+  share: siteConfig.features.share ? shareLinks(summary.title, canonicalUrl) : undefined,
 };
 
 const site = buildSiteMeta(allPages, strings, summary.href);

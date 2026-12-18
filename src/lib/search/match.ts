@@ -1,4 +1,5 @@
 import type { SearchEntry } from './index';
+import { looseLatin } from './transliterate';
 
 // Client-side matching (spec.md §17, ADR-8): simple field-weighted
 // substring matching, no stemming or fuzzy logic — proportionate to a
@@ -13,7 +14,10 @@ export interface SearchResult {
   score: number;
 }
 
-const WEIGHTS = { title: 3, tags: 2, excerpt: 1 };
+// `latin` (a build-time transliteration of a Devanagari title and tags)
+// ranks lowest: it only exists to let a Latin-keyboard query find a
+// Devanagari post at all, never to outrank a direct match.
+const WEIGHTS = { title: 3, tags: 2, excerpt: 1, latin: 0.5 };
 
 function normalize(text: string): string {
   return text.normalize('NFC').toLowerCase();
@@ -23,12 +27,18 @@ export function searchEntries(entries: SearchEntry[], rawQuery: string): SearchR
   const query = normalize(rawQuery).trim();
   if (!query) return [];
 
+  const looseQuery = looseLatin(query);
   const results: SearchResult[] = [];
   for (const entry of entries) {
     let score = 0;
     if (normalize(entry.title).includes(query)) score += WEIGHTS.title;
     if (entry.tags.some((tag) => normalize(tag).includes(query))) score += WEIGHTS.tags;
     if (normalize(entry.excerpt).includes(query)) score += WEIGHTS.excerpt;
+    // 3+ letters: a one- or two-letter Latin query would match nearly every
+    // transliterated entry, which is noise rather than a result.
+    if (score === 0 && looseQuery.length >= 3 && entry.latin?.includes(looseQuery)) {
+      score += WEIGHTS.latin;
+    }
     if (score > 0) results.push({ entry, score });
   }
 

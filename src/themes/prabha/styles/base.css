@@ -1,0 +1,283 @@
+/* `prabha` base: reset, document typography, and the accessibility rules
+ * spec.md §10 makes part of every theme's bar (skip link, visible focus,
+ * reduced motion). Motion here is interaction- and scroll-driven only:
+ * nothing animates on first paint, so the LCP element is never held back
+ * (0001 §3.5, 0003 C12). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 500ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  color-scheme: light dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  letter-spacing: var(--letter-spacing-body, normal);
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--_display);
+  line-height: var(--leading-heading);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.06em;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+a:visited {
+  color: var(--color-link-visited);
+}
+
+img,
+picture,
+svg {
+  max-width: 100%;
+}
+
+img {
+  display: block;
+  height: auto;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A component's own `display` must never un-hide an element the markup or
+ * a script marked `hidden`. */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--_r-control);
+  font-weight: 600;
+  transition: top var(--duration-base) var(--ease);
+}
+
+.skip-link:visited {
+  color: var(--color-on-accent);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* -- Layout primitives --------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--_container) + 2 * var(--_gutter));
+  margin-inline: auto;
+  padding-inline: var(--_gutter);
+}
+
+.container--narrow {
+  max-width: calc(var(--_narrow) + 2 * var(--_gutter));
+}
+
+.section {
+  padding-block: clamp(var(--space-5), 6vw, var(--space-6));
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.band {
+  background: var(--_band);
+  border-block: 1px solid var(--_hairline);
+}
+
+.section-heading {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.5rem, 2.5vw + 1rem, 2.25rem);
+  text-align: center;
+}
+
+.section-heading--start {
+  text-align: start;
+}
+
+.section-intro {
+  margin: calc(-1 * var(--space-3)) auto var(--space-4);
+  max-width: 40ch;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.page-title {
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+  letter-spacing: -0.01em;
+}
+
+.page-title:lang(mr),
+.page-title:lang(hi) {
+  letter-spacing: normal;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.center {
+  text-align: center;
+}
+
+.stack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* -- Long-form text ------------------------------------------------------ */
+
+.prose {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  overflow-wrap: break-word;
+}
+
+.prose > * {
+  margin-block: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--space-3);
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: var(--space-5);
+}
+
+.prose h2 {
+  font-size: var(--text-xl);
+}
+
+.prose h3 {
+  font-size: var(--text-lg);
+}
+
+.prose img {
+  border-radius: var(--_r-card);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 0 var(--_r-control) var(--_r-control) 0;
+  background: var(--_band);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--_r-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--_hairline-strong);
+  margin-block: var(--space-5);
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--_hairline-strong);
+  padding: var(--space-2);
+  text-align: start;
+}

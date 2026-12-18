@@ -1,10 +1,12 @@
 ---
-import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import type { SiteMeta, TagRef, UIStrings } from '../../../lib/theme/contract';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
   site: SiteMeta;
   strings: UIStrings;
+  /** Offered by the core; `saral` keeps its 404 to one line and doesn't use it. */
+  tags?: TagRef[];
 }
 
 const { site, strings } = Astro.props;
@@ -20,6 +22,6 @@ const { site, strings } = Astro.props;
   <h1>{strings.notFound.title}</h1>
   <p>{strings.notFound.message}</p>
   <p>
-    <a href={site.nav[0]?.href ?? '/'}>{strings.notFound.backHome}</a>
+    <a href={site.homeHref}>{strings.notFound.backHome}</a>
   </p>
 </BaseLayout>

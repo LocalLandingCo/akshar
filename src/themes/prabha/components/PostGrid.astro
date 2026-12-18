@@ -1,0 +1,33 @@
+---
+import type { PostSummary, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: PostSummary[];
+  site: SiteMeta;
+  strings: UIStrings;
+  level?: 2 | 3;
+  showSection?: boolean;
+  /** How many leading cards are above the fold (eager covers). */
+  eager?: number;
+  transition?: boolean;
+}
+
+const { posts, site, strings, level, showSection, eager = 0, transition } = Astro.props;
+---
+
+<ul class="grid">
+  {posts.map((post, index) => (
+    <li>
+      <PostCard
+        post={post}
+        site={site}
+        strings={strings}
+        level={level}
+        showSection={showSection}
+        eager={index < eager}
+        transition={transition}
+      />
+    </li>
+  ))}
+</ul>

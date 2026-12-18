@@ -1,0 +1,85 @@
+---
+import type { SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import { prabhaStrings } from '../strings';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import SearchField from './SearchField.astro';
+
+// The bottom half of [REF]'s header: sticky and slim. Wide screens show
+// the nav as ghost buttons (current page as the filled "secondary" pill)
+// plus a search box; narrow screens fold both into a <details> disclosure
+// — a real, keyboard-operable menu with no script (0001 §3.6).
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  /** Show the small wordmark (every page except home, where the masthead has it). */
+  brand: boolean;
+}
+
+const { site, strings, brand } = Astro.props;
+const t = prabhaStrings(site.language);
+// The search box replaces the "Search" nav item wherever it's shown.
+const items = site.nav.filter((item) => !site.searchHref || item.href !== site.searchHref);
+---
+
+<nav class="navbar" aria-label={strings.nav.homeLabel}>
+  <div class="container navbar__inner">
+    {brand && (
+      <a class="navbar__brand" href={site.homeHref}>
+        {site.title}
+      </a>
+    )}
+    <ul class="navbar__links">
+      {items.map((item) => (
+        <li>
+          <Button
+            href={item.href}
+            variant="ghost"
+            size="sm"
+            aria-current={item.current ? 'page' : undefined}
+          >
+            {item.label}
+          </Button>
+        </li>
+      ))}
+    </ul>
+    {site.searchHref && (
+      <SearchField
+        class="navbar__search"
+        action={site.searchHref}
+        label={strings.search.inputLabel}
+        placeholder={strings.search.placeholder}
+      />
+    )}
+    <details class="navbar__menu">
+      <summary class="btn btn--ghost btn--icon elevate">
+        <Icon name="menu" class="icon-open" />
+        <Icon name="x" class="icon-close" />
+        <span class="visually-hidden">{t.menu}</span>
+      </summary>
+      <div class="navbar__sheet">
+        <ul class="navbar__links">
+          {items.map((item) => (
+            <li>
+              <Button
+                href={item.href}
+                variant="ghost"
+                aria-current={item.current ? 'page' : undefined}
+              >
+                {item.label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {site.searchHref && (
+          <SearchField
+            action={site.searchHref}
+            label={strings.search.inputLabel}
+            placeholder={strings.search.placeholder}
+          />
+        )}
+      </div>
+    </details>
+  </div>
+</nav>

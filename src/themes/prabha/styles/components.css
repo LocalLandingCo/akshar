@@ -1,0 +1,994 @@
+/* `prabha` components (proposal 0003 §4.2–4.3). Plain CSS, no framework
+ * (ADR-7). Recipes follow प्राजक्तप्रभा's shadcn/ui-based anatomy, rewritten
+ * here; the elevation overlay is a fresh implementation of the technique,
+ * not a copy of [REF]'s CSS (0003 §2.7). */
+
+/* -- Elevation overlay (§4.2) --------------------------------------------- */
+/* One rule makes every interactive surface answer hover and press the same
+ * way, on any background, in any palette. The wash sits above the content
+ * but never takes a click; focus stays the separate accent outline. */
+
+.elevate {
+  position: relative;
+  isolation: isolate;
+}
+
+.elevate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: transparent;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.elevate:hover::after {
+  background: var(--_wash-1);
+}
+
+.elevate:active::after {
+  background: var(--_wash-2);
+}
+
+/* -- Icons ---------------------------------------------------------------- */
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.icon--lg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon--xl {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* -- Buttons -------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--_r-control);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:visited {
+  color: var(--color-text);
+}
+
+.btn--primary,
+.btn--primary:visited {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn--secondary,
+.btn--secondary:visited,
+.btn[aria-current='page'] {
+  background: var(--_secondary);
+  color: var(--color-text);
+}
+
+.btn--outline {
+  border-color: var(--_hairline-strong);
+  background: var(--color-bg);
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.btn--sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.btn--lg {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.75rem;
+  font-size: var(--text-base);
+}
+
+.btn--icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* A 44 px target where the pointer is a finger (WCAG 2.5.5 spirit). */
+@media (pointer: coarse) {
+  .btn--icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .btn {
+    min-height: 2.75rem;
+  }
+}
+
+/* -- Badges and pills ----------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border-radius: var(--_r-control);
+  padding: 0.125rem 0.625rem;
+  background: var(--_tint);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Uppercase and tracking only for Latin text (§2.7): on Devanagari they
+ * do nothing useful and letter-spacing breaks the shirorekha. Decided per
+ * label at build time (Badge.astro), not by the page's lang. */
+.badge--latin {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+.pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pills--center {
+  justify-content: center;
+}
+
+.pill,
+.pill:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--_hairline-strong);
+  border-radius: var(--_r-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.pills--sm .pill {
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+/* -- Card ----------------------------------------------------------------- */
+
+.card {
+  background: var(--_card);
+  border: 1px solid var(--_hairline);
+  border-radius: var(--_r-card);
+  box-shadow: var(--_shadow-sm);
+}
+
+.card--reading {
+  /* Long-form text keeps the page colour, the pair every preset audits for
+   * links and body text; the card shape comes from border and shadow. */
+  background: var(--color-bg);
+}
+
+.card--padded {
+  padding: clamp(var(--space-4), 4vw, var(--space-5));
+}
+
+/* -- Post card (§2.3): one link, stretched over the whole card ------------ */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.grid > li > * {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 44rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.post-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow var(--duration-base) var(--ease);
+}
+
+.post-card:hover {
+  box-shadow: var(--_shadow-lg);
+}
+
+.post-card__media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--_band);
+}
+
+.post-card__media img,
+.post-card__media .cover-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform var(--duration-slow) var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-card:hover .post-card__media img,
+  .post-card:hover .post-card__media .cover-placeholder {
+    transform: scale(1.05);
+  }
+}
+
+.post-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.post-card__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 0.75vw + 1rem, 1.5rem);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.post-card__title a,
+.post-card__title a:visited {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.post-card__title a:hover,
+.post-card:hover .post-card__title a {
+  color: var(--_accent-ink);
+}
+
+/* The stretched target: the title link's box covers the card, so the whole
+ * card is clickable with exactly one tab stop and one announcement. */
+.post-card__title a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Focus shows on the card's outline instead of a ring around just the
+ * title — only where :has() exists, so the link's own ring is never lost. */
+@supports selector(:has(*)) {
+  .post-card:has(.post-card__title a:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .post-card__title a:focus-visible {
+    outline: none;
+  }
+}
+
+.post-card__excerpt {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: calc(var(--text-base) * 0.94);
+  line-height: var(--leading-body);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.post-card__foot {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Interactive things inside a stretched card sit above its link. */
+.post-card .pills {
+  position: relative;
+  z-index: 1;
+}
+
+/* -- Typographic cover placeholder ---------------------------------------- */
+
+.cover-placeholder {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 20%, var(--_tint), transparent 60%),
+    linear-gradient(135deg, var(--_tint), var(--_band));
+  color: color-mix(in oklab, var(--color-accent) 60%, var(--_band));
+  font-family: var(--_display);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+/* -- Meta row ------------------------------------------------------------- */
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  color: var(--color-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Icons that repeat on every card are CSS masks, not inline SVG: they ship
+ * once (inlined into this stylesheet at build time) instead of once per
+ * card, so a long archive doesn't grow by an icon per post. */
+.meta__item--date::before,
+.meta__item--time::before {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.meta__item--date::before {
+  mask-image: url('../icons/lucide/calendar.svg');
+}
+
+.meta__item--time::before {
+  mask-image: url('../icons/lucide/clock.svg');
+}
+
+/* -- Search field --------------------------------------------------------- */
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-field .icon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.search-field input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem 0.375rem 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--_r-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.search-field input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.search-field--lg input {
+  min-height: 3rem;
+  padding-inline-start: 2.75rem;
+  font-size: var(--text-base);
+  border-radius: var(--_r-card);
+}
+
+.search-field--lg .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  inset-inline-start: 1rem;
+}
+
+/* -- Masthead (home only, in normal flow: decision P5) -------------------- */
+
+.masthead {
+  padding-block: var(--space-4) var(--space-5);
+  text-align: center;
+}
+
+.masthead__social {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.masthead__social .btn {
+  color: var(--_accent-ink);
+}
+
+.wordmark {
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--_display);
+  font-size: clamp(2.25rem, 6vw + 1rem, 3.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wordmark a,
+.wordmark a:visited {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.tagline {
+  margin: 0 auto;
+  max-width: 42ch;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* -- Navigation bar: sticky, slim (§6.2) ---------------------------------- */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in oklab, var(--color-bg) 90%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid var(--_hairline);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+}
+
+.navbar__brand,
+.navbar__brand:visited {
+  margin-inline-end: auto;
+  font-family: var(--_display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-accent);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.navbar__search {
+  margin-inline-start: auto;
+  width: min(16rem, 100%);
+}
+
+.navbar__brand + .navbar__links + .navbar__search {
+  margin-inline-start: 0;
+}
+
+.navbar__menu {
+  display: none;
+  margin-inline-start: auto;
+}
+
+.navbar__menu > summary {
+  list-style: none;
+}
+
+.navbar__menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.navbar__menu[open] .icon-open,
+.navbar__menu:not([open]) .icon-close {
+  display: none;
+}
+
+.navbar__sheet {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  padding: var(--space-3) var(--_gutter) var(--space-4);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--_hairline);
+  box-shadow: var(--_shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.navbar__sheet .navbar__links {
+  flex-direction: column;
+}
+
+.navbar__sheet .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+@media (max-width: 59.99rem) {
+  .navbar__inner > .navbar__links,
+  .navbar__inner > .navbar__search {
+    display: none;
+  }
+  .navbar__menu {
+    display: block;
+  }
+}
+
+/* -- Spotlight carousel, no JS (§6.1) ------------------------------------- */
+
+.spotlight {
+  max-width: var(--_narrow);
+  margin-inline: auto;
+}
+
+.spotlight__track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  border-radius: var(--_r-card);
+  box-shadow: var(--_shadow-lg);
+  anchor-name: --spotlight;
+}
+
+.spotlight__slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  scroll-snap-align: center;
+}
+
+.spotlight__link,
+.spotlight__link:visited {
+  display: block;
+  height: 100%;
+  color: var(--_on-scrim);
+  text-decoration: none;
+}
+
+.spotlight__link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.spotlight__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background: linear-gradient(to top, var(--_scrim), transparent);
+}
+
+.spotlight__title {
+  font-family: var(--_display);
+  font-size: clamp(1.25rem, 2.5vw + 0.75rem, 1.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.spotlight__link:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Arrows and dots are generated by CSS where the browser supports it
+ * (Chromium 135+); elsewhere they're simply absent and the carousel still
+ * scrolls by swipe, trackpad, and keyboard. */
+@supports (scroll-marker-group: after) {
+  .spotlight__track {
+    scroll-marker-group: after;
+    scrollbar-width: none;
+  }
+
+  .spotlight__track::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-top: var(--space-3);
+  }
+
+  .spotlight__slide::scroll-marker {
+    content: '' / attr(data-marker);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--_r-pill);
+    background: color-mix(in oklab, var(--color-text) 30%, transparent);
+    transition:
+      width var(--duration-base) var(--ease),
+      background-color var(--duration-base) var(--ease);
+  }
+
+  .spotlight__slide::scroll-marker:target-current {
+    width: 1.5rem;
+    background: var(--color-accent);
+  }
+
+  .spotlight__track::scroll-button(*) {
+    position: absolute;
+    position-anchor: --spotlight;
+    top: anchor(center);
+    translate: 0 -50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--_r-pill);
+    background: color-mix(in oklab, var(--color-bg) 80%, transparent);
+    backdrop-filter: blur(6px);
+    color: var(--color-text);
+    font-size: 1.125rem;
+    cursor: pointer;
+    box-shadow: var(--_shadow-sm);
+  }
+
+  .spotlight__track::scroll-button(*):disabled {
+    opacity: 0;
+    cursor: default;
+  }
+
+  .spotlight__track::scroll-button(left) {
+    content: '←' / var(--_label-prev);
+    left: calc(anchor(left) + var(--space-3));
+  }
+
+  .spotlight__track::scroll-button(right) {
+    content: '→' / var(--_label-next);
+    right: calc(anchor(right) + var(--space-3));
+  }
+}
+
+/* Slides settle in as they snap: the photo fades up and eases out of a
+ * slow zoom, tied to scroll position (a view timeline), not to time — no
+ * autoplay, nothing to pause (WCAG 2.2.2). Only the image animates: the
+ * caption text stays at full contrast at every position. The snapped slide
+ * is at the middle of its timeline, so the first slide renders at rest on
+ * load and LCP is unaffected. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spotlight__link img {
+      animation: spotlight-settle linear both;
+    }
+    /* Timeline properties sit in their own, more specific rule on purpose:
+     * the CSS minifier otherwise folds them into the `animation`
+     * shorthand, which browsers reject, silently making this a no-op. */
+    .spotlight .spotlight__link img {
+      animation-duration: auto;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes spotlight-settle {
+  0%,
+  100% {
+    opacity: 0.4;
+    scale: 1.08;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* -- Author card and follow band ------------------------------------------ */
+
+.author-card {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (min-width: 44rem) {
+  .author-card--with-photo {
+    grid-template-columns: minmax(10rem, 14rem) 1fr;
+  }
+}
+
+.author-card__photo {
+  width: 100%;
+  max-width: 14rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  object-fit: cover;
+  border-radius: var(--_r-card);
+  box-shadow: var(--_shadow-lg);
+}
+
+.author-card__name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.author-card__bio {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.author-card .stack-actions {
+  justify-content: flex-start;
+}
+
+.social-grid {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  max-width: 60rem;
+}
+
+@media (min-width: 44rem) {
+  .social-grid {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+.social-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  text-align: center;
+}
+
+.social-card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.social-card__host {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.social-card .btn {
+  margin-top: auto;
+}
+
+.icon-circle {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--_r-pill);
+  background: var(--_tint);
+  color: var(--_accent-ink);
+}
+
+/* -- Share card ----------------------------------------------------------- */
+
+.share-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.share-card__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.share-card__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* -- Empty states --------------------------------------------------------- */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.empty p {
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* -- Footer ---------------------------------------------------------------- */
+
+.site-footer {
+  margin-top: var(--space-6);
+  padding-block: var(--space-5);
+  background: var(--_band);
+  border-top: 1px solid var(--_hairline);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* -- Scroll to top (§6.3) ------------------------------------------------- */
+/* Revealed by a scroll-driven animation over the first 300 px; where scroll
+ * timelines aren't supported it stays out of the way entirely (Home/End and
+ * the browser already cover it). */
+
+.to-top {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .to-top,
+  .to-top:visited {
+    position: fixed;
+    inset-inline-end: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(1rem, 3vw, 2rem);
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--_r-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: var(--_shadow-lg);
+    /* Hidden unless the animation says otherwise: a page too short to
+     * scroll has an inactive scroll timeline, which applies no keyframes
+     * at all — the button must stay hidden there, not fall back to shown. */
+    opacity: 0;
+    visibility: hidden;
+    animation: to-top-reveal linear both;
+  }
+
+  /* Separate rule: see the spotlight note on timelines and the minifier. */
+  body .to-top {
+    animation-duration: auto;
+    animation-timeline: scroll(root);
+    animation-range: 0 300px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body .to-top {
+      animation-name: to-top-rise;
+    }
+  }
+
+  /* The global reduced-motion rule shortens every animation to ~0 ms; for a
+   * scroll-linked reveal that would mean "always visible". Keep it tied to
+   * scroll position (it fades only, no movement, in this mode). */
+  @media (prefers-reduced-motion: reduce) {
+    body .to-top {
+      animation-duration: auto !important;
+    }
+  }
+}
+
+@keyframes to-top-reveal {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes to-top-rise {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}

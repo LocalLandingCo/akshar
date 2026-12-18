@@ -1,4 +1,4 @@
-/* Base rules for the default theme. Presentation only — routes, data, and
+/* Base rules for `saral`, the minimal, text-first theme. Presentation only — routes, data, and
  * URLs are the core's job (spec.md §7). Accessibility requirements in
  * spec.md §10 (skip link, focus indicator, reduced motion) are implemented
  * here because they're part of the theme contract's accessibility bar, not

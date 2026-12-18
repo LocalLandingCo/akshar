@@ -1,11 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import siteConfig from '../../../../site.config';
 import { getAllTags, isVisible, sortByDateDesc, toPostSummary } from '../../../lib/content/posts';
 import { siteShareImage } from '../../../lib/seo/image';
 import { buildSiteMeta } from '../../../lib/theme/site-meta';
 import { absoluteUrl, tagHref } from '../../../lib/urls';
-import TagIndex from '../../../themes/default/layouts/TagIndex.astro';
-import strings from '../../../themes/default/strings';
+import TagIndex from '@theme/layouts/TagIndex.astro';
+import { stringsFor } from '@theme/strings';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('posts')).filter(isVisible);
@@ -13,6 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.params;
+const strings = stringsFor(siteConfig.language);
 
 const allPosts = await getCollection('posts');
 const allPages = await getCollection('pages');

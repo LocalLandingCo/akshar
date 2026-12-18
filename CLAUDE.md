@@ -11,7 +11,8 @@ it (mission.md's own framing).
 
 This is a **template repository** (ADR-6), not a monorepo with a package
 boundary. The root of this repo is simultaneously: the engine
-(`src/lib/`, `src/pages/`), the one shipped theme (`src/themes/default/`),
+(`src/lib/`, `src/pages/`), the two shipped themes (`src/themes/prabha/`,
+the default, and `src/themes/saral/`),
 the preset set (`src/presets/`), and — deliberately — **the example site
 itself**. `site.config.ts` and everything under `content/` at the repo
 root are real, working demo content, not a separate `examples/` fixture.
@@ -30,7 +31,8 @@ src/
   pages/                    ← routes — CORE, reads content + config, never styles anything
   lib/                        ← core logic: urls, seo, search, a11y, cms, theme contract
   presets/                      ← token-only CSS files, theme-agnostic by construction
-  themes/default/                  ← the one shipped theme: layouts + base.css + strings.ts
+  themes/prabha/                   ← default theme: layouts, components, styles/, icons/, strings.ts
+  themes/saral/                    ← minimal text-first theme: layouts + base.css + strings.ts
 .github/workflows/           ← ci.yml (validate) and deploy.yml (build + deploy)
 docs/, AUTHORING.md            ← what they say on the tin
 ```
@@ -47,8 +49,15 @@ string concatenation — it only reads props typed by
 in `docs/theme-contract.md` is a human-readable description of it, not the
 other way around.
 
+**Routes never name a theme.** They import `@theme/layouts/…` and
+`@theme/strings` (`stringsFor(siteConfig.language)`); `@theme` is a Vite
+alias in `astro.config.mjs` to `src/themes/<theme.name>/`, and
+`tsconfig.json`'s `paths` points type-checking at `prabha`. Every theme
+must implement the same layout props, so that's sound. `AKSHAR_THEME=saral`
+overrides `theme.name` for CI's second build; it isn't a writer setting.
+
 **Why this matters for changes:** if you're editing something in
-`src/themes/default/` and find yourself wanting to import from
+`src/themes/<name>/` and find yourself wanting to import from
 `astro:content` or `site.config.ts` directly, that's a sign the data
 should be computed in the calling route instead and passed down as a prop.
 The one sanctioned exception is `BaseLayout.astro`, which reads
@@ -69,7 +78,7 @@ appearance", nothing per-page.
   throws immediately. If a CMS-uploaded cover (`/images/x.jpg`, absolute)
   ever hit `image()` first, the build would crash on every post with a
   CMS-uploaded cover. See the comment right above it, and
-  `src/themes/default/components/Cover.astro`, which renders whichever
+  each theme's `components/Cover.astro`, which renders whichever
   form it got (processed `<Picture>` vs. a plain `<img>`).
 
 - **`src/lib/theme/presets.ts` resolves paths from `process.cwd()`, not
@@ -103,7 +112,7 @@ config.ts` (plain `tsx`, no Vite). Before that, it used
 
 - **The theme CSS is split between one external file and an inline
   `<style>` per page**, and that's intentional
-  (`src/themes/default/layouts/BaseLayout.astro`,
+  (each theme's `layouts/BaseLayout.astro`,
   `astro.config.mjs`'s `build.inlineStylesheets: 'never'`). `base.css`
   never varies between builds, so it's a genuine external, cacheable
   stylesheet. The active _preset_, though, is a build-time choice from
@@ -127,6 +136,24 @@ config.ts` (plain `tsx`, no Vite). Before that, it used
   run-to-run variance that gating a writer's publish on it would produce
   occasional false failures for reasons unrelated to their post). Both
   still run on every push via `ci.yml`.
+
+- **`prabha`'s scroll-driven CSS puts `animation-timeline`/`-range` in
+  their own, more specific rules** (`body .to-top`, `.spotlight
+.spotlight__link img`). The build's CSS minifier otherwise folds them into
+  the `animation` shorthand, which browsers reject, so the reveal and
+  carousel effects silently become no-ops (the to-top button then shows at
+  the top of every page). Keep them separate.
+
+- **`prabha` colours are derived with `color-mix()` in
+  `styles/tokens.css`, and `src/themes/prabha/contrast.test.ts` parses
+  those lines** to check every derived pair against every preset, light
+  and dark. Keep each mix on one line in the same form. Accent-coloured
+  text or icons on a surface use `--_accent-ink`, not `--color-accent`:
+  a light accent (`ol`'s saffron) fails 3:1 on a card otherwise.
+
+- **Icons repeated per card are CSS masks, not inline SVG**
+  (`.meta__item--date`/`--time`). Inline, they grew a long archive by an
+  icon per post; the build-output icon budget (6 KB/page) assumes this.
 
 ## Testing layers, and where a new test belongs
 

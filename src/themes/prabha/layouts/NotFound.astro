@@ -1,0 +1,46 @@
+---
+import type { SiteMeta, TagRef, UIStrings } from '../../../lib/theme/contract';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import TagPills from '../components/TagPills.astro';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  tags?: TagRef[];
+}
+
+const { site, strings, tags = [] } = Astro.props;
+const t = prabhaStrings(site.language);
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={strings.notFound.title}
+  description={strings.notFound.message}
+  noindex
+>
+  <div class="section container container--narrow">
+    <div class="card card--padded center not-found">
+      <h1 class="page-title">{strings.notFound.title}</h1>
+      <p class="muted">{strings.notFound.message}</p>
+      <div class="stack-actions">
+        <Button href={site.homeHref} size="lg">
+          <Icon name="arrow-left" />
+          {strings.notFound.backHome}
+        </Button>
+      </div>
+      {tags.length > 0 && (
+        <section class="not-found__tags" aria-labelledby="nf-tags">
+          <h2 id="nf-tags" class="section-heading">
+            {t.browseByTag}
+          </h2>
+          <TagPills tags={tags} center />
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

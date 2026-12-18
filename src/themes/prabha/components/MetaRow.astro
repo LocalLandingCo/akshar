@@ -1,0 +1,25 @@
+---
+import type { PostSummary, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import { formatDate } from '../lib';
+import TagPills from './TagPills.astro';
+
+interface Props {
+  post: PostSummary;
+  site: SiteMeta;
+  strings: UIStrings;
+}
+
+const { post, site, strings } = Astro.props;
+---
+
+<div class="meta post-meta">
+  <span class="meta__item meta__item--date">
+    <time datetime={post.date.toISOString()}>{formatDate(site.language, post.date)}</time>
+  </span>
+  {post.readingTimeMinutes !== undefined && (
+    <span class="meta__item meta__item--time">
+      {strings.post.readingTime(post.readingTimeMinutes)}
+    </span>
+  )}
+  <TagPills tags={post.tags} label={strings.post.tagsLabel} size="sm" />
+</div>

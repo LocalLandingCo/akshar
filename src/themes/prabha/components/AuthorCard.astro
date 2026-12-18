@@ -1,0 +1,34 @@
+---
+import type { SiteMeta } from '../../../lib/theme/contract';
+import { prabhaStrings } from '../strings';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+// [REF]'s About block: portrait + bio + a "Contact me" button that is a
+// real mailto: link (never a scripted button). Only what exists is shown.
+
+interface Props {
+  site: SiteMeta;
+}
+
+const { site } = Astro.props;
+const t = prabhaStrings(site.language);
+const { avatar, name, bio, links } = site.author;
+const mail = links.find((link) => link.url.startsWith('mailto:'));
+---
+
+<div class:list={['card card--padded author-card', { 'author-card--with-photo': avatar }]}>
+  {avatar && <img class="author-card__photo" src={avatar} alt={name} loading="lazy" />}
+  <div>
+    <h3 class="author-card__name">{name}</h3>
+    {bio && <p class="author-card__bio">{bio}</p>}
+    {mail && (
+      <div class="stack-actions">
+        <Button href={mail.url}>
+          <Icon name="mail" />
+          {t.contact}
+        </Button>
+      </div>
+    )}
+  </div>
+</div>

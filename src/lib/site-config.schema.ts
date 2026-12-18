@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { listPresetIds } from './theme/presets';
+import { DEFAULT_THEME, listThemeIds } from './theme/themes';
 
 // The single source of truth for everything spec.md §8 says must be a config
 // change, never a core edit: identity, language, sections, navigation, theme,
@@ -41,6 +42,13 @@ const featuresFields = {
   /** Full post HTML in the feed, not just a summary (spec.md §9). */
   rssFullContent: z.boolean().default(false),
   readingTime: z.boolean().default(true),
+  /**
+   * Plain outbound "share this" links on each post (WhatsApp, Facebook, X,
+   * email). Links, not embeds or scripts: nothing is requested from those
+   * services until a reader clicks one (spec.md §14, §16). Themes that have
+   * no share block simply ignore it.
+   */
+  share: z.boolean().default(true),
 };
 const featuresObject = z.object(featuresFields);
 // The container's own default (used when `features` is omitted entirely) is
@@ -59,9 +67,19 @@ const analyticsSchema = z
   .optional();
 
 const presetIds = listPresetIds();
+const themeIds = listThemeIds();
 
 const themeSchema = z.object({
-  name: z.string().min(1).default('default'),
+  /**
+   * Which folder under src/themes/ renders the site. `prabha` (the
+   * default) is the card-based publication layout; `saral` is the minimal,
+   * text-first one (proposal 0003).
+   */
+  name: z
+    .enum(themeIds as [string, ...string[]], {
+      error: () => `theme.name must be one of: ${themeIds.join(', ')}`,
+    })
+    .default(DEFAULT_THEME),
   preset: z.enum(presetIds as [string, ...string[]], {
     error: () => `theme.preset must be one of: ${presetIds.join(', ')}`,
   }),
@@ -155,7 +173,14 @@ export type Section = z.infer<typeof sectionSchema>;
  * extended to configuration.
  */
 export function defineSiteConfig(config: z.input<typeof siteConfigSchema>): SiteConfig {
-  const result = siteConfigSchema.safeParse(config);
+  // CI builds the site once per theme without editing this repo's own
+  // site.config.ts (.github/workflows/ci.yml). Not meant for writers: the
+  // theme a site uses belongs in site.config.ts.
+  const themeOverride = globalThis.process?.env?.AKSHAR_THEME;
+  const input = themeOverride
+    ? { ...config, theme: { ...config.theme, name: themeOverride } }
+    : config;
+  const result = siteConfigSchema.safeParse(input);
   if (!result.success) {
     const issues = result.error.issues
       .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)

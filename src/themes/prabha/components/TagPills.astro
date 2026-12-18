@@ -1,0 +1,27 @@
+---
+import type { TagRef } from '../../../lib/theme/contract';
+
+interface Props {
+  tags: TagRef[];
+  label?: string;
+  size?: 'sm' | 'md';
+  center?: boolean;
+}
+
+const { tags, label, size = 'md', center = false } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul
+    class:list={['pills', { 'pills--sm': size === 'sm', 'pills--center': center }]}
+    aria-label={label}
+  >
+    {tags.map((tag) => (
+      <li>
+        <a class="pill elevate" href={tag.href}>
+          {tag.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

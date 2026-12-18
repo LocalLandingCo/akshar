@@ -1,0 +1,88 @@
+---
+import type { PostFull, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import BackLink from '../components/BackLink.astro';
+import Badge from '../components/Badge.astro';
+import Cover from '../components/Cover.astro';
+import MetaRow from '../components/MetaRow.astro';
+import PostGrid from '../components/PostGrid.astro';
+import ShareCard from '../components/ShareCard.astro';
+import { coverTransitionName } from '../components/transitions';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  post: PostFull;
+  image?: { url: string; alt: string };
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { site, strings, post, image, jsonLd } = Astro.props;
+const t = prabhaStrings(site.language);
+const Content = post.Content as import('astro/runtime/server/index.js').AstroComponentFactory;
+const related = post.related ?? [];
+const latest = post.latest ?? [];
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={post.title}
+  description={post.description}
+  canonicalUrl={post.canonicalUrl}
+  type="article"
+  image={image}
+  jsonLd={jsonLd}
+>
+  <article class="section post">
+    <div class="container container--narrow">
+      <header class="post__header">
+        <BackLink href={post.section.href} label={t.backTo(post.section.label)} />
+        <div class="post__badge">
+          <Badge label={post.section.label} />
+        </div>
+        <h1 class="page-title">{post.title}</h1>
+        <MetaRow post={post} site={site} strings={strings} />
+      </header>
+      {post.cover && (
+        <div class="post__hero">
+          <Cover
+            src={post.cover.src}
+            alt={post.cover.alt}
+            loading="eager"
+            fetchpriority="high"
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 52rem) 48rem, 94vw"
+            transitionName={coverTransitionName(post.href)}
+          />
+        </div>
+      )}
+      <div class="prose post__body">
+        <Content />
+      </div>
+      {post.share && post.share.length > 0 && <ShareCard links={post.share} site={site} />}
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section" aria-labelledby="related-heading">
+      <div class="container container--narrow">
+        <h2 id="related-heading" class="section-heading section-heading--start">
+          {t.moreFrom(post.section.label)}
+        </h2>
+        <PostGrid posts={related} site={site} strings={strings} showSection={false} />
+      </div>
+    </section>
+  )}
+  {latest.length > 0 && (
+    <section class="section" aria-labelledby="latest-heading">
+      <div class="container container--narrow">
+        <h2 id="latest-heading" class="section-heading section-heading--start">
+          {t.latest}
+        </h2>
+        <PostGrid posts={latest} site={site} strings={strings} />
+      </div>
+    </section>
+  )}
+</BaseLayout>

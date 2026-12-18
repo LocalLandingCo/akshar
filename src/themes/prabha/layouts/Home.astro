@@ -1,0 +1,105 @@
+---
+import type { PostSummary, SiteMeta, TagRef, UIStrings } from '../../../lib/theme/contract';
+import AuthorCard from '../components/AuthorCard.astro';
+import Button from '../components/Button.astro';
+import FollowBand from '../components/FollowBand.astro';
+import Icon from '../components/Icon.astro';
+import PostGrid from '../components/PostGrid.astro';
+import Spotlight from '../components/Spotlight.astro';
+import TagPills from '../components/TagPills.astro';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+// [REF]'s home composition (0003 §2.2): spotlight → browse by tag → latest
+// → about → follow. Every section appears only when it has data.
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  posts: PostSummary[];
+  canonicalUrl: string;
+  image?: { url: string; alt: string };
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { site, strings, posts, canonicalUrl, image, jsonLd } = Astro.props;
+const t = prabhaStrings(site.language);
+
+const LATEST_COUNT = 12; // until static pagination lands (decision P6)
+const spotlight = posts.filter((post) => post.cover).slice(0, 3);
+const showSpotlight = spotlight.length >= 2;
+const latest = posts.slice(0, LATEST_COUNT);
+
+const tagMap = new Map<string, TagRef>();
+for (const post of posts) for (const tag of post.tags) tagMap.set(tag.href, tag);
+const tags = [...tagMap.values()].sort((a, b) => a.name.localeCompare(b.name, site.language));
+const hasAbout = Boolean(site.author.bio || site.author.avatar);
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={site.title}
+  description={site.description}
+  canonicalUrl={canonicalUrl}
+  image={image}
+  jsonLd={jsonLd}
+  masthead
+>
+  {showSpotlight && <Spotlight posts={spotlight} site={site} />}
+
+  {tags.length > 0 && (
+    <section class="section" aria-labelledby="tags-heading">
+      <div class="container">
+        <h2 id="tags-heading" class="section-heading">
+          {t.browseByTag}
+        </h2>
+        <TagPills tags={tags} center />
+        {site.archiveHref && (
+          <div class="stack-actions">
+            <Button href={site.archiveHref} variant="ghost">
+              {t.viewArchive}
+              <Icon name="arrow-right" />
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="latest-heading">
+    <div class="container">
+      <h2 id="latest-heading" class="section-heading">
+        {t.latestHeading}
+      </h2>
+      {latest.length > 0 ? (
+        <PostGrid posts={latest} site={site} strings={strings} eager={showSpotlight ? 0 : 2} />
+      ) : (
+        <div class="empty">
+          <p>{strings.common.noPostsYet}</p>
+        </div>
+      )}
+      {posts.length > LATEST_COUNT && site.archiveHref && (
+        <div class="stack-actions">
+          <Button href={site.archiveHref} size="lg">
+            {t.viewAll}
+            <Icon name="arrow-right" />
+          </Button>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {hasAbout && (
+    <section class="section" aria-labelledby="about-heading">
+      <div class="container container--narrow">
+        <h2 id="about-heading" class="section-heading">
+          {t.about}
+        </h2>
+        <AuthorCard site={site} />
+      </div>
+    </section>
+  )}
+
+  <FollowBand site={site} />
+</BaseLayout>

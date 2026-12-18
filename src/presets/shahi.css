@@ -24,6 +24,8 @@
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-body: var(--font-serif);
   --font-ui: var(--font-sans);
+  /* Optional (theme contract 1.1): headings in themes that use a display face. */
+  --font-display: var(--font-serif);
 
   --text-sm: 0.8125rem;
   --text-base: 1.0625rem;

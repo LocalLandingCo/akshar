@@ -1,8 +1,8 @@
-import type { UIStrings } from '../../lib/theme/contract';
+import type { StringsFor, UIStrings } from '../../lib/theme/contract';
 
-// The default theme's English strings. A non-English site overrides this
-// whole table — see spec.md §7, ADR-6: UI strings are theme contract data,
-// never hardcoded in a layout.
+// `saral`'s English strings. A non-English site overrides this whole table
+// — see spec.md §7, ADR-6: UI strings are theme contract data, never
+// hardcoded in a layout.
 const strings: UIStrings = {
   common: {
     noPostsYet: 'Nothing published yet.',
@@ -48,3 +48,6 @@ const strings: UIStrings = {
 };
 
 export default strings;
+
+/** `saral` ships English only; every language gets this table (contract: StringsFor). */
+export const stringsFor: StringsFor = () => strings;

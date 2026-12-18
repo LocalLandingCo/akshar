@@ -1,0 +1,58 @@
+---
+import type { PostSummary, SiteMeta, UIStrings } from '../../../lib/theme/contract';
+import ListingHeader from '../components/ListingHeader.astro';
+import PostGrid from '../components/PostGrid.astro';
+import { formatNumber } from '../lib';
+import { prabhaStrings } from '../strings';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  site: SiteMeta;
+  strings: UIStrings;
+  /** Already sorted newest-first. */
+  posts: PostSummary[];
+  canonicalUrl: string;
+  image?: { url: string; alt: string };
+}
+
+const { site, strings, posts, canonicalUrl, image } = Astro.props;
+const t = prabhaStrings(site.language);
+
+const byYear = new Map<number, PostSummary[]>();
+for (const post of posts) {
+  const year = post.date.getFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
+---
+
+<BaseLayout
+  site={site}
+  strings={strings}
+  title={strings.archive.title}
+  description={strings.archive.title}
+  canonicalUrl={canonicalUrl}
+  image={image}
+>
+  <div class="section container">
+    <ListingHeader
+      title={strings.archive.title}
+      backHref={site.homeHref}
+      backLabel={t.backTo(strings.nav.homeLabel)}
+      count={t.postCount(posts.length)}
+    />
+    {posts.length === 0 ? (
+      <div class="empty">
+        <p>{strings.common.noPostsYet}</p>
+      </div>
+    ) : (
+      [...byYear.entries()].map(([year, yearPosts], index) => (
+        <section class="archive-year" aria-labelledby={`year-${year}`}>
+          <h2 id={`year-${year}`} class="archive-year__heading">
+            {formatNumber(site.language, year)}
+          </h2>
+          <PostGrid posts={yearPosts} site={site} strings={strings} eager={index === 0 ? 2 : 0} />
+        </section>
+      ))
+    )}
+  </div>
+</BaseLayout>

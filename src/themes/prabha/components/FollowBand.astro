@@ -1,0 +1,58 @@
+---
+import type { SiteMeta } from '../../../lib/theme/contract';
+import { networkFor } from '../lib';
+import { prabhaStrings } from '../strings';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+// [REF]'s social section: a full-width tinted band of follow cards, one per
+// `author.links` entry on a known network. No such links → no band at all
+// (0003 §3.5: sections are data-driven, not switched on in config).
+
+interface Props {
+  site: SiteMeta;
+}
+
+const { site } = Astro.props;
+const t = prabhaStrings(site.language);
+const social = site.author.links
+  .map((link) => ({ ...link, ...networkFor(link.url) }))
+  .filter((link) => link.social);
+
+function host(url: string): string {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return `${hostname.replace(/^www\./, '')}${pathname === '/' ? '' : pathname}`;
+  } catch {
+    return url;
+  }
+}
+---
+
+{social.length > 0 && (
+  <section class="section band" aria-labelledby="follow-heading">
+    <div class="container">
+      <h2 id="follow-heading" class="section-heading">
+        {t.followHeading}
+      </h2>
+      <p class="section-intro">{t.followIntro}</p>
+      <ul class="social-grid">
+        {social.map((link) => (
+          <li>
+            <div class="card card--padded social-card">
+              <span class="icon-circle">
+                <Icon name={link.icon} class="icon--lg" />
+              </span>
+              <h3 class="social-card__title">{link.label}</h3>
+              <p class="social-card__host">{host(link.url)}</p>
+              <Button href={link.url} variant="outline" block rel="me noopener">
+                {t.follow}
+                <span class="visually-hidden">: {link.label}</span>
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

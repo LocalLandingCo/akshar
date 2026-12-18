@@ -8,6 +8,8 @@ module.exports = {
       url: [
         'http://localhost/index.html',
         'http://localhost/essays/on-owning-your-words/index.html',
+        // A post with no cover: the typographic placeholder path (0003 §8).
+        'http://localhost/poems/a-quiet-hour/index.html',
         'http://localhost/essays/index.html',
         'http://localhost/archive/index.html',
         // Deliberately NOT /search/ or /404.html: both are noindex on purpose

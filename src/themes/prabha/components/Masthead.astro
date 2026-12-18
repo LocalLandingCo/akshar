@@ -1,0 +1,44 @@
+---
+import type { SiteMeta } from '../../../lib/theme/contract';
+import { networkFor } from '../lib';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+// The top half of [REF]'s header: social icons, the wordmark, the tagline.
+// Home page only and in normal flow (decision P5): it scrolls away and the
+// slim NavBar below it sticks, instead of a fixed header eating a phone's
+// screen. On the home page the wordmark is the page's <h1>.
+
+interface Props {
+  site: SiteMeta;
+}
+
+const { site } = Astro.props;
+const links = site.author.links;
+---
+
+<header class="masthead">
+  <div class="container">
+    {links.length > 0 && (
+      <ul class="masthead__social">
+        {links.map((link) => (
+          <li>
+            <Button
+              href={link.url}
+              variant="ghost"
+              size="icon"
+              aria-label={link.label}
+              title={link.label}
+            >
+              <Icon name={networkFor(link.url).icon} />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    )}
+    <h1 class="wordmark">
+      <a href={site.homeHref}>{site.title}</a>
+    </h1>
+    {site.tagline && <p class="tagline">{site.tagline}</p>}
+  </div>
+</header>

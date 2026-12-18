@@ -1,0 +1,29 @@
+---
+import type { IconName } from '../lib';
+import BackLink from './BackLink.astro';
+import Icon from './Icon.astro';
+
+// The shared top of every listing page (0003 §2.2): back link, display
+// title, an optional line of description, and a muted count.
+
+interface Props {
+  title: string;
+  backHref: string;
+  backLabel: string;
+  description?: string;
+  count?: string;
+  icon?: IconName;
+}
+
+const { title, backHref, backLabel, description, count, icon } = Astro.props;
+---
+
+<header class="listing-header">
+  <BackLink href={backHref} label={backLabel} />
+  <h1 class="page-title">
+    {icon && <Icon name={icon} class="icon--lg page-title__icon" />}
+    {title}
+  </h1>
+  {description && <p class="listing-header__description">{description}</p>}
+  {count && <p class="muted listing-header__count">{count}</p>}
+</header>

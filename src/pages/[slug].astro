@@ -6,8 +6,8 @@ import { siteShareImage } from '../lib/seo/image';
 import { buildSiteMeta } from '../lib/theme/site-meta';
 import { absoluteUrl, pageHref } from '../lib/urls';
 import type { PageFull } from '../lib/theme/contract';
-import Page from '../themes/default/layouts/Page.astro';
-import strings from '../themes/default/strings';
+import Page from '@theme/layouts/Page.astro';
+import { stringsFor } from '@theme/strings';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
@@ -30,6 +30,7 @@ export async function getStaticPaths() {
 }
 
 const { page } = Astro.props;
+const strings = stringsFor(siteConfig.language);
 const allPages = await getCollection('pages');
 const { Content } = await render(page);
 

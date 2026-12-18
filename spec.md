@@ -381,7 +381,7 @@ Tokens  = individual overrides     (one brand colour, one font swap) — helper-
 
 **The writer chooses the theme, a preset, and — independently — a palette and a font pairing**, from curated lists in the browser editor's Appearance panel (see [`docs/proposals/0002-writer-selectable-appearance.md`](./docs/proposals/0002-writer-selectable-appearance.md)). Palettes and font pairings are drawn from the preset set itself, so "this preset's look with that preset's colours" or "with that preset's fonts" is a supported choice, not a hand-edit. Individual token overrides on top remain available to a helper in `site.config.ts`. Free-form colours and font names are deliberately not offered to the writer: every choice they can make must be one that is already known to be accessible and within budget.
 
-**Launch ships the default theme and about six presets.** More themes may follow after launch (below).
+**Launch ships two themes and about six presets.** `prabha`, the default, and `saral`, the minimal alternative (below). More themes may follow after launch.
 
 Requirements for the preset set:
 
@@ -396,7 +396,9 @@ Requirements for the preset set:
 
 **More than one theme — few, and ported rather than invented.** The writer can choose among several themes, but a theme is added only when it offers a genuinely different _structure_ (journal with cover cards, author-forward portfolio); a different colour or type mood is a preset, not a theme. Every theme carries its own accessibility audit and performance budget, enforced in CI per theme, so the number stays small on purpose. New themes are **ported from proven, permissively licensed open-source designs into the theme contract** — keeping the original licence notice — rather than designed from scratch (see [`docs/proposals/0001-visual-polish-with-oss.md`](./docs/proposals/0001-visual-polish-with-oss.md) §3.10). The theme _contract_ remains the reusable asset; the first ported theme is also the proof that the contract holds for a second consumer.
 
-**The default theme is minimal and text-first**: single column, generous measure, no cover image required, typography doing the work. It is the right default for the poets and essayists this product is aimed at, the cheapest to get genuinely right, and the hardest for a preset to make ugly.
+**The default theme, `prabha`, is a card-based publication layout** ([`docs/proposals/0003-prabha-theme.md`](./docs/proposals/0003-prabha-theme.md)): a wordmark masthead, a cover spotlight, tag cloud, card grids, an author card and a follow band, with the structure, surfaces and motion of the reference project and none of its JavaScript. Its colour and type come entirely from the chosen palette and font pairing. **No cover image is required**: a post without one gets a typographic placeholder, so a poet who never uploads a picture still gets an even, deliberate grid.
+
+**`saral` (सरळ, "plain") is the minimal, text-first alternative**: single column, generous measure, typography doing the work. It is one setting away (`theme.name: 'saral'`) for a writer who wants the page to be only the words.
 
 **Its enhancements are CSS-only and progressive** ([`docs/proposals/0001-visual-polish-with-oss.md`](./docs/proposals/0001-visual-polish-with-oss.md)):
 
@@ -698,7 +700,7 @@ Recorded so they are not forgotten, and fenced so they do not leak into scope. *
 
 **Reader experience**
 
-- Full-body search; fuzzy and transliteration matching
+- Full-body search; fuzzy matching (casual Latin-to-Devanagari transliteration matching shipped with 0003 §7.4)
 - Computed related-posts by similarity
 - Generated per-post OG images from the title
 - Table of contents
@@ -706,7 +708,7 @@ Recorded so they are not forgotten, and fenced so they do not leak into scope. *
 **Ecosystem & operations**
 
 - **Extracting the core into a versioned npm package** (the intended long-term shape — see §7)
-- **Additional themes, ported from open-source designs (§7)** — first a Journal structure (cover images, card grids, section landings), then Personal/portfolio (author-forward hero, photo + bio); each selectable from the browser editor
+- **Additional themes, ported from open-source designs (§7)** — the card-based Journal structure shipped as `prabha` (0003); next, Personal/portfolio (author-forward hero, photo + bio); each selectable from the browser editor
 - Additional presets contributed by others
 - A `create-*` scaffolding CLI for one-command setup
 - Medium and Ghost importers (Phase I-4, §21); further import sources only on real writer demand

@@ -26,7 +26,7 @@ export default defineSiteConfig({
   ],
 
   theme: {
-    name: 'default',
+    name: 'prabha',
     preset: 'kagad',
   },
 
@@ -36,5 +36,6 @@ export default defineSiteConfig({
     rss: true,
     rssFullContent: false,
     readingTime: true,
+    share: true,
   },
 });

@@ -1,9 +1,14 @@
 # The theme contract
 
 This is the versioned promise spec.md §7 and tech-stack.md ADR-6 describe.
-There's one theme in the MVP (`src/themes/default/`) — this document is
-what a theme #2 would have to honor, and what makes a **preset** (a much
-smaller thing — see below) safe to write without reading any Astro code.
+Two themes honor it today — `prabha` (the default) and `saral` (minimal,
+text-first), one folder each under `src/themes/` (see
+[`docs/themes.md`](./themes.md)) — and it's what any further theme has to
+honor, and what makes a **preset** (a much smaller thing — see below) safe
+to write without reading any Astro code.
+
+**Version 1.1** (`THEME_CONTRACT_VERSION` in `contract.ts`). Minor versions
+only add optional fields; a theme written against 1.0 keeps working.
 
 **The rule:** the core (`src/lib/`, `src/pages/`) owns what pages exist,
 what data they get, what URLs they have, and what goes in `<head>`. A
@@ -28,12 +33,33 @@ ever disagree):
 | `/tags/<tag>/`       | `TagIndex.astro`     | `site`, `strings`, `tag`, `posts`, `canonicalUrl`, `image?`                    |
 | `/archive/`          | `Archive.astro`      | `site`, `strings`, `posts` (sorted, newest first), `canonicalUrl`, `image?`    |
 | `/search/`           | `Search.astro`       | `site`, `strings`, `tags`, `archiveHref`, `canonicalUrl`                       |
-| `/404`               | `NotFound.astro`     | `site`, `strings`                                                              |
+| `/404`               | `NotFound.astro`     | `site`, `strings`, `tags?`                                                     |
+
+**How a route finds its theme.** Routes import `@theme/layouts/<Name>.astro`
+and `@theme/strings`, never a theme folder by name. `@theme` is a Vite
+alias (`astro.config.mjs`) to `src/themes/<theme.name>/`, so switching
+themes is one setting in `site.config.ts`, with no route edits. A theme is
+therefore a folder with a `layouts/` directory holding every file in the
+table above, and a `strings.ts` (below).
 
 `BaseLayout.astro` wraps all of them: it owns `<html>`, injects the active
 preset's CSS and any token overrides, calls the core's `SEOHead` component
 (title, canonical, OG/Twitter, JSON-LD — a theme never writes these tags
 itself), and renders the header/nav/footer chrome from `site.nav`.
+
+### Added in 1.1 (all optional to use)
+
+| Where        | Field                                     | What it is                                                                                           |
+| ------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `SiteMeta`   | `homeHref`, `archiveHref?`, `searchHref?` | Ready-made hrefs, so a layout never writes `"/"` or `"/search/"` itself. Set only when enabled.      |
+| `SiteMeta`   | `features.share`                          | Whether `PostFull.share` is filled.                                                                  |
+| `SiteMeta`   | `author.avatar`                           | Now already base-path-resolved: use it as an `src` as-is.                                            |
+| `PostFull`   | `related?`                                | Up to 2 posts from the same section, newest first, never the post itself.                            |
+| `PostFull`   | `latest?`                                 | Up to 2 newest posts from any section, excluding the post and `related`.                             |
+| `PostFull`   | `share?`                                  | `{ network, label, href }[]`: plain outbound links (WhatsApp, Facebook, X, email) built by the core. |
+| `NotFound`   | `tags?`                                   | Every tag, as a route onward from a dead end.                                                        |
+| `strings.ts` | `stringsFor(language)`                    | Required export: the `UIStrings` table for a BCP-47 tag (see below).                                 |
+| tokens       | `--font-display`                          | Optional token: a display face for headings. Themes fall back to `--font-ui` without it.             |
 
 ## Design tokens
 
@@ -51,6 +77,7 @@ and never hardcode a color or a font. The full set, with what each is for:
 | `--color-link`, `--color-link-visited`       |                                                                                                             |
 | `--font-sans`, `--font-serif`, `--font-mono` | Raw stacks; `--font-body` and `--font-ui` pick which one is used where.                                     |
 | `--font-body`, `--font-ui`                   | Body copy vs. interface chrome (nav, meta, labels) — a preset can point these at different families.        |
+| `--font-display` (optional)                  | Headings in themes that use a display face (`prabha`). Unset → the theme falls back to `--font-ui`.         |
 | `--text-sm` … `--text-2xl`                   | The type scale.                                                                                             |
 | `--leading-body`, `--leading-heading`        | Line height.                                                                                                |
 | `--letter-spacing-body`                      | Load-bearing for the Devanagari preset (`ol.css`) — set for the script, not inherited from a Latin default. |
@@ -67,10 +94,14 @@ dark` override where it has one. A preset that doesn't pass doesn't merge.
 
 Every piece of interface text — "Home", "Published on…", "N min read", the
 search prompt, the 404 message — is a value in `UIStrings`
-(`src/lib/theme/contract.ts`), implemented per-theme in `strings.ts`
-(`src/themes/default/strings.ts` is the English default). A theme with
-Marathi or Hindi interface copy replaces that one file; nothing else
-changes. This is the direct fix for [REF]'s biggest reuse failure — UI
+(`src/lib/theme/contract.ts`), implemented per-theme in `strings.ts`.
+That file must export `stringsFor(language)`; routes call it with
+`site.config.ts`'s `language`, so a theme that ships several tables picks
+the right one with no extra configuration. `prabha` ships English and
+Marathi (with Devanagari numerals); `saral` ships English and returns it
+for every language. A theme may keep extra, theme-only strings in its own
+typed table, chosen inside its layouts by `site.language` — `prabha`'s
+`prabhaStrings()` is the example. This is the direct fix for [REF]'s biggest reuse failure — UI
 strings hardcoded across a dozen components made it unusable in any other
 language without a fork.
 

@@ -27,6 +27,8 @@
   --font-mono: ui-monospace, monospace;
   --font-body: var(--font-serif);
   --font-ui: var(--font-sans);
+  /* Optional (theme contract 1.1): headings in themes that use a display face. */
+  --font-display: var(--font-serif);
 
   --text-sm: 0.9375rem;
   --text-base: 1.1875rem;

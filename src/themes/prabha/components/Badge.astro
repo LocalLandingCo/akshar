@@ -1,0 +1,11 @@
+---
+import { isLatinText } from '../lib';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span class:list={['badge', { 'badge--latin': isLatinText(label) }]}>{label}</span>

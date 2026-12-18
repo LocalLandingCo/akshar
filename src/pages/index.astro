@@ -6,9 +6,10 @@ import { personJsonLd, websiteJsonLd } from '../lib/seo/json-ld';
 import { siteShareImage } from '../lib/seo/image';
 import { buildSiteMeta } from '../lib/theme/site-meta';
 import { absoluteUrl, homeHref } from '../lib/urls';
-import Home from '../themes/default/layouts/Home.astro';
-import strings from '../themes/default/strings';
+import Home from '@theme/layouts/Home.astro';
+import { stringsFor } from '@theme/strings';
 
+const strings = stringsFor(siteConfig.language);
 const allPosts = await getCollection('posts');
 const allPages = await getCollection('pages');
 

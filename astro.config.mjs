@@ -1,5 +1,6 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'astro/config';
 import siteConfig from './site.config.ts';
 
@@ -19,6 +20,19 @@ export default defineConfig({
     // keep IT a genuine external, cacheable stylesheet rather than letting
     // Astro's size-based auto-inline heuristic fold it into every page too.
     inlineStylesheets: 'never',
+  },
+  vite: {
+    resolve: {
+      // Routes import their layouts and strings from `@theme/…`, never from
+      // a named theme folder, so switching `theme.name` in site.config.ts
+      // swaps the whole presentation layer with no route edits (proposal
+      // 0002 §3.1, 0003 Phase 0). tsconfig.json's matching `paths` entry
+      // points type-checking at the default theme; every theme implements
+      // the same layout props (src/lib/theme/contract.ts), so that's sound.
+      alias: {
+        '@theme': fileURLToPath(new URL(`./src/themes/${siteConfig.theme.name}`, import.meta.url)),
+      },
+    },
   },
   integrations: [
     // Drafts are excluded for free — they never have a route in a

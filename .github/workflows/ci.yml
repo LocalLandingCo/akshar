@@ -45,3 +45,12 @@ jobs:
         run: npm run lhci
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+      # Every shipped theme must keep building and passing the same
+      # build-output assertions, not just the one site.config.ts selects
+      # (proposal 0003 §8). AKSHAR_THEME overrides theme.name for CI only.
+      # Runs last because it rebuilds dist/ over the one Lighthouse checked.
+      - name: Build-output assertions (saral theme)
+        run: npm run build && npx vitest run --config vitest.build.config.ts
+        env:
+          AKSHAR_THEME: saral

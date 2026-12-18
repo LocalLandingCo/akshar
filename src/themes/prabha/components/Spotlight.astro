@@ -1,0 +1,56 @@
+---
+import type { PostSummary, SiteMeta } from '../../../lib/theme/contract';
+import { cssString } from '../lib';
+import { prabhaStrings } from '../strings';
+import Badge from './Badge.astro';
+import Cover from './Cover.astro';
+
+// [REF]'s hero carousel without a script (0003 §6.1): a scroll-snap row of
+// links. Arrows and dots are CSS-generated where supported; motion is tied
+// to scroll position, never to a timer. The first slide is the home page's
+// LCP image, so it loads eagerly at high priority — the opposite of [REF],
+// which lazy-loaded it.
+
+interface Props {
+  /** Posts that have a cover, newest first. */
+  posts: PostSummary[];
+  site: SiteMeta;
+}
+
+const { posts, site } = Astro.props;
+const t = prabhaStrings(site.language);
+const labels = `--_label-prev: ${cssString(t.previous)}; --_label-next: ${cssString(t.next)}`;
+---
+
+<section class="section spotlight-section" aria-labelledby="spotlight-heading">
+  <div class="container">
+    <div class="spotlight">
+      <h2 id="spotlight-heading" class="visually-hidden">
+        {t.featured}
+      </h2>
+      <ul class="spotlight__track" style={labels}>
+        {posts.map((post, index) => (
+          <li
+            class="spotlight__slide"
+            data-marker={`${post.title} (${t.slideLabel(index + 1, posts.length)})`}
+          >
+            <a class="spotlight__link" href={post.href}>
+              <Cover
+                src={post.cover!.src}
+                alt={post.cover!.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 52rem) 48rem, 94vw"
+              />
+              <span class="spotlight__caption">
+                <Badge label={post.section.label} />
+                <span class="spotlight__title">{post.title}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
